@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
+import { notifyOwner } from "../notify";
 import {
   bookingsTable,
   db,
@@ -684,6 +685,13 @@ router.post("/orders", async (req, res): Promise<void> => {
       status: "Received",
     })
     .returning();
+  void notifyOwner("order", {
+    reference: order.reference,
+    customerName: order.customerName,
+    phone: order.phone,
+    summary: lines.map((line) => `${line.quantity} x ${line.name}`).join(", "),
+    total: lines.some((line) => line.priceIsPlaceholder) ? "To be confirmed" : `Rs. ${total}`,
+  });
   res.status(201).json(CreateOrderResponse.parse(orderForApi(order)));
 });
 
@@ -839,6 +847,13 @@ router.post("/bookings", async (req, res): Promise<void> => {
       status: "Pending",
     })
     .returning();
+  void notifyOwner("booking", {
+    reference: booking.reference,
+    customerName: booking.customerName,
+    phone: booking.phone,
+    summary: `${room.name}, ${checkIn} to ${checkOut}, ${parsed.data.guests} guests`,
+    total: booking.priceIsPlaceholder ? "To be confirmed" : `Rs. ${booking.total}`,
+  });
   res.status(201).json(
     CreateBookingResponse.parse({
       ...bookingForApi(booking),
