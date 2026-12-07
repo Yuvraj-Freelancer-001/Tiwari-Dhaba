@@ -206,6 +206,7 @@ button, a { touch-action: manipulation; }
 .menu-tab:active { transform: scale(.93); }
 .menu-tab.is-active { border-color: #332017; color: #fbf2df; background: #332017; }
 .menu-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+.spotlight-link-wrap { display: contents; text-decoration: none; color: inherit; cursor: pointer; }
 .menu-spotlight-card { height: 100%; overflow: hidden; border: 1px solid #dfd4c0; border-radius: 17px; background: #faf7ef; transition: transform .28s ease, box-shadow .28s ease; }
 .menu-spotlight-card:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgba(59, 39, 24, .1); }
 .menu-spotlight-image { position: relative; display: block; overflow: hidden; aspect-ratio: 1.42; background: #ddd1ba; }

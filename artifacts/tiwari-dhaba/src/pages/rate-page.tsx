@@ -85,9 +85,11 @@ export default function RatePage() {
   const [toast, setToast] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [customReview, setCustomReview] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  const review = useMemo(() => buildReview([...selected]), [selected]);
+  const generatedReview = useMemo(() => buildReview([...selected]), [selected]);
+  const review = generatedReview;
 
   useEffect(() => {
     if (typeof window === 'undefined' || window.location.hostname === 'localhost') return;
@@ -110,10 +112,10 @@ export default function RatePage() {
     toastTimer.current = setTimeout(() => setToast(null), 2600);
   }
 
-  async function handleContinue() {
-    if (!review) { setShowWarning(true); return; }
+  async function handleContinue(text: string = review) {
+    if (!text) { setShowWarning(true); return; }
     setSubmitting(true);
-    const copied = await copyText(review);
+    const copied = await copyText(text);
     if (copied) {
       showToast('Review copied! Opening Google...');
       window.setTimeout(() => { window.location.href = GOOGLE_REVIEW_URL; }, 1400);
@@ -174,22 +176,24 @@ export default function RatePage() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[#e0d7c6] bg-[#faf4e7] p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-bold text-[var(--rust)]">Your ready-made review</h2>
-            <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[var(--ink-soft)]">{selected.size} selected</span>
+        {(
+          <div className="mt-4 rounded-2xl border border-[#e0d7c6] bg-[#faf4e7] p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-bold text-[var(--rust)]">Your ready-made review</h2>
+              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[var(--ink-soft)]">{selected.size} selected</span>
+            </div>
+            <p aria-live="polite" className="min-h-24 text-sm leading-7 text-[var(--ink)]">
+              {review || 'Choose the options that match your visit and your review will appear here.'}
+            </p>
+            <p className="mt-3 border-t border-[#e0d7c6] pt-3 text-[11px] leading-5 text-[var(--ink-soft)]">
+              Please read the preview before posting. You can choose not to post if it doesn't accurately describe your experience.
+            </p>
           </div>
-          <p aria-live="polite" className="min-h-24 text-sm leading-7 text-[var(--ink)]">
-            {review || 'Choose the options that match your visit and your review will appear here.'}
-          </p>
-          <p className="mt-3 border-t border-[#e0d7c6] pt-3 text-[11px] leading-5 text-[var(--ink-soft)]">
-            Please read the preview before posting. You can choose not to post if it doesn't accurately describe your experience.
-          </p>
-        </div>
+        )}
 
         <button
           type="button"
-          onClick={handleContinue}
+          onClick={() => void handleContinue()}
           disabled={submitting}
           className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--rust)] px-5 py-4 text-sm font-extrabold text-[var(--paper)] transition hover:brightness-110 active:scale-[.99] disabled:opacity-70"
         >
@@ -197,6 +201,41 @@ export default function RatePage() {
           Copy review & go to Google
         </button>
         <p className="mt-3 text-center text-[10px] leading-5 text-[var(--ink-soft)]">Your review is optional. Please share only feedback that reflects your actual visit.</p>
+      </section>
+
+      <section aria-labelledby="own-title" className="mt-5 rounded-[1.7rem] border border-[#e0d7c6] bg-white p-4 shadow-[var(--shadow-warm)] sm:p-6">
+        <h2 id="own-title" className="font-bold text-[var(--ink)]">Ya apna review khud likhein ✍️</h2>
+        <p className="mt-1 text-xs leading-5 text-[var(--ink-soft)]">Apne shabdon mein likhein, phir copy karke Google par paste kar dein.</p>
+        <textarea
+          value={customReview}
+          onChange={e => setCustomReview(e.target.value)}
+          placeholder="Apna experience yahan likhein..."
+          rows={5}
+          className="mt-3 w-full rounded-xl border border-[#e0d7c6] bg-[#faf4e7] p-3 text-sm leading-6 text-[var(--ink)] outline-none focus:border-[var(--rust)]"
+          data-testid="input-own-review"
+        />
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={async () => {
+              if (!customReview.trim()) { setShowWarning(true); return; }
+              showToast((await copyText(customReview.trim())) ? 'Review copied!' : 'Could not copy automatically — please select and copy the text.');
+            }}
+            className="tap-scale flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--rust)] bg-white px-4 py-3 text-sm font-bold text-[var(--rust)]"
+            data-testid="button-copy-own-review"
+          >
+            Copy review
+          </button>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => void handleContinue(customReview.trim())}
+            className="tap-scale flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--rust)] px-4 py-3 text-sm font-extrabold text-[var(--paper)] disabled:opacity-70"
+            data-testid="button-own-review-google"
+          >
+            <ArrowUpRight size={17} /> Copy & go to Google
+          </button>
+        </div>
       </section>
 
       <section aria-labelledby="qr-title" className="mt-5 rounded-[1.7rem] border border-[#e0d7c6] bg-white p-5 text-center shadow-[var(--shadow-warm)] sm:p-6">
@@ -222,7 +261,7 @@ export default function RatePage() {
           <div className="w-full max-w-sm rounded-[1.7rem] border border-[#e0d7c6] bg-white p-6 text-center shadow-2xl">
             <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[var(--saffron)]/20 text-2xl" aria-hidden="true">☝️</div>
             <h2 id="warning-title" className="text-lg font-bold text-[var(--ink)]">One quick step</h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">Please select at least one option before continuing.</p>
+            <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">Please select an option or write a few words about your visit before continuing.</p>
             <button
               type="button"
               onClick={() => setShowWarning(false)}

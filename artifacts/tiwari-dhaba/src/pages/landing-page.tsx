@@ -28,8 +28,9 @@ function OwnerPhotoPlaceholder({ title, className = '' }: { title: string; class
 function MenuSpotlightCard({ item }: { item: MenuItem }) {
   const [objectPosition, setObjectPosition] = useState('50% 50%');
   return (
-    <article className="menu-spotlight-card" data-testid={`spotlight-menu-${item.id}`}>
-      <Link href="/menu" className="menu-spotlight-image group" aria-label={`View ${item.name} on the full menu`}>
+    <Link href="/menu" onClick={() => { try { sessionStorage.setItem('td-focus-item', String(item.id)); } catch { /* ignore */ } window.scrollTo({ top: 0 }); }} className="spotlight-link-wrap tap-scale" aria-label={`View ${item.name} on the full menu`}>
+      <article className="menu-spotlight-card" data-testid={`spotlight-menu-${item.id}`}>
+      <span className="menu-spotlight-image group">
         {item.imagePath ? (
           <img
             src={item.imagePath}
@@ -51,7 +52,7 @@ function MenuSpotlightCard({ item }: { item: MenuItem }) {
           <OwnerPhotoPlaceholder title={`${item.name} photo`} className="h-full" />
         )}
         <span className="image-arrow"><ArrowUpRight size={18} /></span>
-      </Link>
+      </span>
       <div className="menu-spotlight-copy">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -65,7 +66,8 @@ function MenuSpotlightCard({ item }: { item: MenuItem }) {
           <Leaf size={14} /> Pure vegetarian
         </span>
       </div>
-    </article>
+      </article>
+    </Link>
   );
 }
 
@@ -105,8 +107,7 @@ export default function LandingPage() {
     new Set(menuItems.filter(item => item.available).map(item => item.category)),
   );
   const spotlightItems = menuItems
-    .filter(item => item.available && (category === 'All' || item.category === category))
-    .slice(0, 3);
+    .filter(item => item.available && (category === 'All' || item.category === category));
   const eventPhotos = galleryItems.filter(item => item.section === 'Lawn/Events').slice(0, 2);
   const ambiencePhotos = galleryItems.filter(item => item.section !== 'Lawn/Events').slice(0, 4);
 
@@ -286,22 +287,13 @@ export default function LandingPage() {
               <button onClick={() => void menuQuery.refetch()} className="text-link">Try again <ArrowRight size={15} /></button>
             </div>
           ) : spotlightItems.length ? (
-            <motion.div layout className="menu-card-grid">
-              <AnimatePresence mode="popLayout">
-                {spotlightItems.map(item => (
-                  <motion.div
-                    key={item.id}
-                    layout
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 12 }}
-                    transition={{ duration: 0.32, ease: 'easeOut' }}
-                  >
-                    <MenuSpotlightCard item={item} />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
+            <div key={category} className="menu-card-grid">
+              {spotlightItems.map(item => (
+                <div key={item.id}>
+                  <MenuSpotlightCard item={item} />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="menu-inline-state">
               <p>Menu items will appear here when the owner publishes the current menu.</p>
