@@ -1,5 +1,3 @@
-import nodemailer from "nodemailer";
-
 // Fire-and-forget alert to the owner whenever a new order or booking comes in.
 // Never throws and never blocks the request: if nothing is configured, or a
 // send fails, it logs and the order/booking still succeeds normally.
@@ -8,8 +6,6 @@ import nodemailer from "nodemailer";
 // HTTPS-based (they work on free hosting):
 //   - Telegram bot : TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
 //   - Resend email : RESEND_API_KEY + OWNER_ALERT_EMAIL (optional RESEND_FROM)
-// SMTP (SMTP_HOST/PORT/USER/PASS + OWNER_ALERT_EMAIL) remains as a fallback for
-// paid hosting where SMTP is allowed.
 
 type NotifyKind = "order" | "booking";
 
@@ -72,24 +68,6 @@ async function sendResend(subject: string, text: string) {
   return true;
 }
 
-async function sendSmtp(subject: string, text: string) {
-  const host = process.env.SMTP_HOST;
-  const port = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : undefined;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const to = process.env.OWNER_ALERT_EMAIL;
-  if (!host || !port || !user || !pass || !to) return false;
-  const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-    connectionTimeout: 8000,
-  });
-  await transporter.sendMail({ from: process.env.SMTP_FROM || user, to, subject, text });
-  return true;
-}
-
 export async function notifyOwner(kind: NotifyKind, details: Details) {
   const subject =
     kind === "order"
@@ -99,7 +77,6 @@ export async function notifyOwner(kind: NotifyKind, details: Details) {
   const channels: Array<[string, () => Promise<boolean>]> = [
     ["telegram", () => sendTelegram(text)],
     ["resend", () => sendResend(subject, text)],
-    ["smtp", () => sendSmtp(subject, text)],
   ];
   for (const [name, send] of channels) {
     try {
