@@ -31,7 +31,7 @@ function buildText(kind: NotifyKind, d: Details) {
   ].join("\n");
 }
 
-async function postJson(url: string, body: unknown, headers: Record<string, string> = {}) {
+async function postJsonOnce(url: string, body: unknown, headers: Record<string, string>) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...headers },
@@ -41,6 +41,24 @@ async function postJson(url: string, body: unknown, headers: Record<string, stri
   if (!res.ok) {
     throw new Error(`${url.split("?")[0]} responded ${res.status}: ${(await res.text()).slice(0, 200)}`);
   }
+}
+
+// Retries transient network failures (e.g. right after the free instance wakes up).
+async function postJson(url: string, body: unknown, headers: Record<string, string> = {}) {
+  const delays = [0, 1500, 4000, 8000];
+  let lastErr: unknown;
+  for (const delay of delays) {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    try {
+      await postJsonOnce(url, body, headers);
+      return;
+    } catch (err) {
+      lastErr = err;
+      // Don't retry on a definite HTTP error such as a bad token or chat id.
+      if (err instanceof Error && err.message.includes(" responded 4")) break;
+    }
+  }
+  throw lastErr;
 }
 
 async function sendTelegram(text: string) {
