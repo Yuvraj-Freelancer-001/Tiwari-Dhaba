@@ -107,7 +107,8 @@ export default function LandingPage() {
     new Set(menuItems.filter(item => item.available).map(item => item.category)),
   );
   const spotlightItems = menuItems
-    .filter(item => item.available && (category === 'All' || item.category === category));
+    .filter(item => item.available && (category === 'All' || item.category === category))
+    .slice(0, 3);
   const eventPhotos = galleryItems.filter(item => item.section === 'Lawn/Events').slice(0, 2);
   const ambiencePhotos = galleryItems.filter(item => item.section !== 'Lawn/Events').slice(0, 4);
 
@@ -287,13 +288,22 @@ export default function LandingPage() {
               <button onClick={() => void menuQuery.refetch()} className="text-link">Try again <ArrowRight size={15} /></button>
             </div>
           ) : spotlightItems.length ? (
-            <div key={category} className="menu-card-grid">
-              {spotlightItems.map(item => (
-                <div key={item.id}>
-                  <MenuSpotlightCard item={item} />
-                </div>
-              ))}
-            </div>
+            <motion.div layout className="menu-card-grid">
+              <AnimatePresence mode="popLayout">
+                {spotlightItems.map(item => (
+                  <motion.div
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 12 }}
+                    transition={{ duration: 0.32, ease: 'easeOut' }}
+                  >
+                    <MenuSpotlightCard item={item} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           ) : (
             <div className="menu-inline-state">
               <p>Menu items will appear here when the owner publishes the current menu.</p>
