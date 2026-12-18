@@ -1,1 +1,38 @@
-seo-build-note: static shell test
+SEO BRANCH NOTES (seo/static-crawlable-content)
+
+WHAT CHANGED
+1. index.html
+   - Added a full static crawlable content shell inside #root (header, sections
+     with all 7 target keywords, NAP block, FAQ). React replaces it on mount,
+     so real users still get the full SPA experience, but every crawler (Google,
+     Bing, GPTBot, Perplexity, Facebook, directories) now sees rich content
+     instead of an empty page.
+   - Fixed schema: single entity typed as Restaurant + LodgingBusiness +
+     EventVenue, 24h opening hours (00:00-23:59 daily), NAP matching the
+     Google Business Profile (Bhaunti, near Bhimsen Moad, NH 19, Panki,
+     Kanpur 208020, +91 96701 35454), WhatsApp reservation action, amenities.
+   - Removed the hard-coded aggregateRating block (3.8/507 was stale vs the
+     live 527 Google reviews and Google penalizes self-serving review markup).
+2. public/sitemap.xml
+   - Added /event-lawn, /pool, /contact routes with priorities.
+
+KEYWORDS TARGETED
+best dhaba in kanpur, best dhaba in nh19, dhaba near me, pure veg dhaba
+Kanpur NH 19, dhaba in Panki, rooms near Panki Kanpur highway,
+event lawn Panki Kanpur
+
+HOURS MISMATCH FLAG (for owner)
+Website says 24 hours; District.in listing shows 12:00 AM-11:45 PM.
+These are materially the same intent but must be made identical everywhere:
+GBP, District.in, Justdial, Facebook. Recommended: set "Open 24 hours"
+everywhere.
+
+REMAINING OWNER TASKS (no code needed)
+- Set GBP primary category "Dhaba"; secondary: Indian Restaurant, Vegetarian
+  Restaurant, Hotel, Banquet Hall/Event Venue.
+- Reply to all recent 1-star reviews, especially the price complaint.
+- Add 15+ geotagged photos to GBP (rooms, lawn, pool, thali, entrance).
+- Set the website field on GBP to https://tiwari-dhaba-navy.vercel.app/
+- Submit sitemap in Google Search Console after deploy.
+- Keep NAP identical on District.in, Facebook (Tiwari Dhaba and lawn),
+  Justdial, Swiggy/Zomato, chotu.com, GullyDirectory.
