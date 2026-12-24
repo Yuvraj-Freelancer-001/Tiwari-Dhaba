@@ -6,7 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { MotionExperience } from '@/components/motion-experience';
 import { SeoHead } from '@/components/seo-head';
-import { BUSINESS_ADDRESS_FULL, GOOGLE_MAPS_URL } from '@/lib/business';
+import { BUSINESS_ADDRESS_FULL, BUSINESS_PHONE_DIGITS, GOOGLE_MAPS_URL } from '@/lib/business';
 import LandingPage from '@/pages/landing-page';
 import RatePage from '@/pages/rate-page';
 import PrivacyPolicyPage from '@/pages/privacy-policy-page';
@@ -26,7 +26,7 @@ import {
 import type { Booking, GalleryImage, MenuItem, Order, RoomType } from './_vendor/api-client-react';
 import { uploadDhabaImage } from '@/lib/uploads';
 
-const queryClient = new QueryClient();
+export const queryClient = new QueryClient();
 const categories = ['Drinks', 'Desserts', 'Thalis', 'Salads', 'Dal & Lentils', 'Breads', 'Raita & Curd', 'Vegetarian Curries', 'Paneer & Main Course', 'Snacks', 'Noodles & Starters', 'Rice & Pulao'];
 const gallerySections = ['Food', 'Rooms', 'Pool', 'Lawn/Events', 'Sitting Area', 'Corridors'];
 type Cart = Record<number, number>;
@@ -55,8 +55,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   const nav = [['Home', '/'], ['Menu', '/menu'], ['Rooms', '/rooms'], ['Gallery', '/gallery'], ['Reviews', '/reviews']] as const;
   const [path] = useLocation();
   const onHome = path === '/';
+  // The first page is prerendered and already on screen, so it must not fade in
+  // again when React mounts (that would blank the page and delay LCP). The
+  // fade only plays for in-app navigation.
+  const firstPath = useRef(path);
+  const [navigated, setNavigated] = useState(false);
+  useEffect(() => { if (path !== firstPath.current) setNavigated(true); }, [path]);
   const business = useGetBusiness();
-  const contactDigits = (business.data?.whatsappNumber || '').replace(/\D/g, '');
+  const contactDigits = (business.data?.whatsappNumber || BUSINESS_PHONE_DIGITS).replace(/\D/g, '');
   const contactConfigured = contactDigits.length > 0;
   // Visible NAP phone text (not just an icon button) so the number printed
   // on the page matches the Google Business Profile listing exactly.
@@ -106,7 +112,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </motion.nav>}
       </AnimatePresence>
     </header>
-    <main className={onHome ? 'page-enter home-main' : 'page-enter inner-main'}>
+    <main className={`${navigated ? 'page-enter ' : ''}${onHome ? 'home-main' : 'inner-main'}`}>
       {children}
     </main>
     <footer className="site-footer">
@@ -129,7 +135,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="footer-column">
           <p className="footer-label">Explore</p>
-          <Link href="/menu">Menu</Link><Link href="/rooms">Rooms & pool</Link><Link href="/gallery">Spaces & events</Link><Link href="/reviews">Google rating</Link><Link href="/rate">Rate your experience</Link>
+          <Link href="/menu">Menu</Link><Link href="/rooms">Rooms & stay</Link><Link href="/gallery">Spaces & events</Link><Link href="/reviews">Google rating</Link><Link href="/rate">Rate your experience</Link>
         </div>
         <div className="footer-column">
           <p className="footer-label">Information</p>
@@ -294,7 +300,7 @@ function RoomsPage() {
   }
 
   if(booking) return <div className="mx-auto max-w-2xl rounded-[2rem] border border-[#d9c9ae] bg-card p-8 text-center"><Check className="mx-auto h-12 w-12 rounded-full bg-[#e5eadb] p-2 text-[#5c7641]"/><p className="mt-4 text-xs font-bold uppercase tracking-[.16em] text-primary">Booking request sent</p><h1 className="serif mt-2 text-4xl font-bold">We have your request.</h1><p className="mt-3 text-muted-foreground">Reference <strong className="text-foreground">{booking.reference}</strong> · Status: {booking.status}</p><p className="mt-2 text-sm">Payment: {booking.paymentStatus==='paid'?'Verified paid':booking.paymentMethod==='online'?'Pending online payment':'Pay at counter'}</p>{!booking.priceIsPlaceholder&&<p className="mt-2 text-sm">Stay total: {money(booking.total)} · amount due now: {money(booking.paymentAmount)}</p>}{booking.priceIsPlaceholder&&<p className="mt-2 text-sm">Room price will be confirmed by the team.</p>}<p className="mt-2 text-xs text-muted-foreground">Your booking request is saved. The team will confirm availability.</p>{bookingPaymentMessage&&<p role="status" className="mt-4 rounded-xl bg-[#f4ead8] p-3 text-sm text-[#745d43]">{bookingPaymentMessage}</p>}{booking.paymentMethod==='online'&&booking.paymentStatus!=='paid'&&<Button className="mt-5" onClick={()=>void startBookingPayment(booking)} disabled={pay.isPending||verify.isPending}>Retry online payment</Button>}<WhatsAppButton number={business.data?.whatsappNumber} message={`New Tiwari Dhaba room booking ${booking.reference}\nName: ${booking.customerName}\nPhone: ${booking.phone}\nRoom: ${booking.roomTypeName}\nStay: ${booking.checkIn} to ${booking.checkOut}\nGuests: ${booking.guests}\nTotal: ${booking.priceIsPlaceholder?'To be confirmed':money(booking.total)}\nAmount due now: ${booking.priceIsPlaceholder?'To be confirmed':money(booking.paymentAmount)}\nPayment: ${booking.paymentStatus}`} /><Button className="mt-6" variant="line" onClick={()=>{setBooking(null);setBookingPaymentMessage('');}}>Back to rooms</Button></div>;
-  return <><PageIntro eyebrow="Rest easy in Kanpur" title="AC & Non-AC rooms in Kanpur" text="A practical place to recharge on your journey. Room prices are confirmed by the owner; swimming pool access is available on site."/><div className="grid gap-5 lg:grid-cols-[1.05fr_.95fr]"><div className="space-y-4">{roomsQuery.isLoading?<LoadingBlock rows={2}/>:roomsQuery.isError?<ErrorBlock retry={()=>roomsQuery.refetch()}/>:rooms.length?rooms.map(room=><RoomCard key={room.id} room={room}/>):<div className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">Room information is being updated. Contact the counter to confirm availability.</div>}<div className="grid gap-4 sm:grid-cols-2"><div className="rounded-2xl bg-[#e6ead9] p-5"><Waves className="text-[#64794b]"/><h3 className="serif mt-3 text-xl font-bold">Swimming pool</h3><p className="mt-1 text-sm text-[#5d634e]">A refreshing break during your stay. Please confirm access at the counter.</p></div><Placeholder label="Pool photo"/></div></div>
+  return <><PageIntro eyebrow="Rest easy in Kanpur" title="AC & Non-AC rooms in Kanpur" text="A practical place to recharge on your journey. Room prices are confirmed by the owner. Call or send a booking request to check availability."/><div className="grid gap-5 lg:grid-cols-[1.05fr_.95fr]"><div className="space-y-4">{roomsQuery.isLoading?<LoadingBlock rows={2}/>:roomsQuery.isError?<ErrorBlock retry={()=>roomsQuery.refetch()}/>:rooms.length?rooms.map(room=><RoomCard key={room.id} room={room}/>):<div className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">Room information is being updated. Contact the counter to confirm availability.</div>}<div className="rounded-2xl bg-[#e6ead9] p-5"><Waves className="text-[#64794b]"/><h3 className="serif mt-3 text-xl font-bold">Swimming pool — coming soon</h3><p className="mt-1 text-sm text-[#4f5a40]">A swimming pool is being built at Tiwari Dhaba. It is not open yet; we will announce it here once it is ready.</p></div></div>
   <form onSubmit={submit} className="rounded-[1.6rem] border border-[#dccdb6] bg-[#fbf6ea] p-5 sm:p-7"><div className="flex items-center gap-2 text-primary"><BedDouble size={19}/><span className="text-xs font-bold uppercase tracking-[.15em]">Request a room</span></div><h2 className="serif mt-2 text-2xl font-bold">Plan your stay</h2><p className="mt-1 text-sm text-muted-foreground">Booking requests are confirmed by the team.</p><div className="mt-5 space-y-3"><Field label="Your name" name="name" required placeholder="Full name" data-testid="input-book-name"/><Field label="Mobile number" name="phone" required minLength={8} placeholder="For booking updates" data-testid="input-book-phone"/><SelectField label="Room type" name="roomTypeId" required onChange={e=>setSelectedRoomId(Number(e.target.value))}><option value="">Choose a room</option>{rooms.map(r=><option key={r.id} value={r.id}>{r.name} · {r.priceIsPlaceholder?'Price to confirm':money(r.pricePerNight)+' / night'}</option>)}</SelectField><div className="grid grid-cols-2 gap-3"><Field label="Check-in" name="checkIn" type="date" required min={new Date().toISOString().slice(0,10)}/><Field label="Check-out" name="checkOut" type="date" required min={new Date().toISOString().slice(0,10)}/></div><Field label="Guests" name="guests" type="number" min={1} max={20} defaultValue={2} required/><SelectField label="Payment option" name="paymentMethod"><option value="counter">Pay at counter</option><option value="online" disabled={!selectedRoom||selectedRoom.priceIsPlaceholder}>Online (requires a confirmed room price)</option></SelectField>{selectedRoom?.priceIsPlaceholder&&<p className="text-xs leading-5 text-muted-foreground">Room pricing is being confirmed. You can save the booking and pay at the counter.</p>}<p className="text-xs leading-5 text-muted-foreground">Online payment appears only when the room price is confirmed and Razorpay is configured. Payments are verified server-side.</p>{create.isError&&<p role="alert" className="text-sm font-semibold text-destructive">We couldn’t send this request. Please review the details.</p>}<Button type="submit" className="w-full" disabled={create.isPending||rooms.length===0} testId="button-submit-booking">{create.isPending?'Sending request…':'Request booking'}</Button></div></form></div></>;
 }
 function RoomCard({room}:{room:RoomType}) { return <div className="grid overflow-hidden rounded-[1.5rem] border border-[#dfd1bc] bg-card sm:grid-cols-[.82fr_1.18fr]"><div className="p-3">{room.imagePath?<img src={room.imagePath} alt={`${room.name} accommodation at Tiwari Dhaba in Kanpur`} loading="lazy" width={800} height={600} className="h-full min-h-36 w-full rounded-xl object-cover"/>:<Placeholder label={`${room.name} photo`}/>}</div><div className="p-4 sm:py-5"><p className="text-xs font-bold uppercase tracking-[.14em] text-primary">Stay</p><h2 className="serif mt-1 text-2xl font-bold">{room.name}</h2><p className="mt-2 text-sm leading-5 text-muted-foreground">{room.description}</p><p className="mt-3 font-bold">{room.priceIsPlaceholder?'Price to be confirmed':`${money(room.pricePerNight)} / night`}</p></div></div>; }
@@ -335,7 +341,7 @@ function GalleryLightbox({item,onClose}:{item:GalleryImage;onClose:()=>void}){
     {(item.caption||item.section)&&<p className="gallery-lightbox-caption" onClick={e=>e.stopPropagation()}>{item.caption||item.section}</p>}
   </motion.div>;
 }
-function GalleryPage(){const q=useListGallery();const images=q.data||[];const [openImage,setOpenImage]=useState<GalleryImage|null>(null);return <><PageIntro eyebrow="A look around" title="Dhaba, room & event lawn gallery — Kanpur" text="Photos from the food, rooms and spaces at Tiwari Dhaba will be added by the owner. For now, every image slot is clearly marked."/><div className="space-y-10">{gallerySections.map((section,idx)=>{const cards=images.filter(i=>i.section.toLowerCase()===section.toLowerCase());return <section key={section}><div className="mb-4 flex items-end justify-between"><h2 className="serif text-2xl font-bold sm:text-3xl">{section}</h2><span className="text-xs font-semibold text-muted-foreground">{cards.length||'—'} {cards.length===1?'photo':'photos'}</span></div>{q.isLoading?<LoadingBlock rows={1}/>:q.isError?<ErrorBlock retry={()=>q.refetch()}/>:<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{cards.length?cards.map(card=><GalleryCard key={card.id} item={card} onOpen={setOpenImage}/>):[0,1].map(n=><Placeholder key={n} tall label={`${section} photo placeholder`}/>)}</div>}</section>})}</div>
+function GalleryPage(){const q=useListGallery();const images=q.data||[];const [openImage,setOpenImage]=useState<GalleryImage|null>(null);return <><PageIntro eyebrow="A look around" title="Dhaba, room & event lawn gallery — Kanpur" text="Photos from the food, rooms and spaces at Tiwari Dhaba will be added by the owner. For now, every image slot is clearly marked."/><div className="space-y-10">{gallerySections.filter(section=>section!=='Pool').map((section,idx)=>{const cards=images.filter(i=>i.section.toLowerCase()===section.toLowerCase()&&i.imagePath&&!i.isPlaceholder);return <section key={section}><div className="mb-4 flex items-end justify-between"><h2 className="serif text-2xl font-bold sm:text-3xl">{section}</h2><span className="text-xs font-semibold text-muted-foreground">{cards.length||'—'} {cards.length===1?'photo':'photos'}</span></div>{q.isLoading?<LoadingBlock rows={1}/>:q.isError?<ErrorBlock retry={()=>q.refetch()}/>:<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{cards.length?cards.map(card=><GalleryCard key={card.id} item={card} onOpen={setOpenImage}/>):[0,1].map(n=><Placeholder key={n} tall label={`${section} photo placeholder`}/>)}</div>}</section>})}</div>
   <AnimatePresence>{openImage&&<GalleryLightbox item={openImage} onClose={()=>setOpenImage(null)}/>}</AnimatePresence>
   </>}
 function GalleryCard({item,onOpen}:{item:GalleryImage;onOpen:(item:GalleryImage)=>void}){
@@ -397,4 +403,11 @@ function ConfirmationPage({kind}:{kind:'order'|'booking'}){const [loc]=useLocati
 function NotFound(){return <div className="standalone-message" data-testid="page-not-found"><span className="eyebrow">Page not found</span><h1 className="serif">This road<br/><em>doesn’t go anywhere.</em></h1><p className="standalone-copy">That page may have moved. Let’s get you back to Tiwari Dhaba.</p><Link href="/" className="button button-primary magnetic" data-testid="link-not-found-home" data-magnetic>Back to home <ArrowRight size={17}/></Link></div>}
 function Router(){const [path]=useLocation();return <MotionExperience><ErrorBoundary resetKey={path}><Shell><Switch><Route path="/" component={HomePage}/><Route path="/menu" component={MenuPage}/><Route path="/rooms" component={RoomsPage}/><Route path="/gallery" component={GalleryPage}/><Route path="/reviews" component={ReviewsPage}/><Route path="/rate" component={RatePage}/><Route path="/admin" component={AdminPage}/><Route path="/thank-you" component={ThankYouPage}/><Route path="/privacy-policy" component={PrivacyPolicyPage}/><Route path="/404" component={NotFound}/><Route path="/order-confirmation">{()=> <ConfirmationPage kind="order"/>}</Route><Route path="/booking-confirmation">{()=> <ConfirmationPage kind="booking"/>}</Route><Route component={NotFound}/></Switch></Shell></ErrorBoundary></MotionExperience>}
 function App(){return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/,'')}><Router/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>}
+
+// Used only by the build-time prerender (src/entry-server.tsx). Same tree as
+// the browser app, minus the toaster, with the router pinned to `path` and a
+// query client that is already seeded with the site data.
+export function ServerApp({ client, path }: { client: QueryClient; path: string }) {
+  return <QueryClientProvider client={client}><TooltipProvider><WouterRouter ssrPath={path}><Router/></WouterRouter></TooltipProvider></QueryClientProvider>;
+}
 export default App;

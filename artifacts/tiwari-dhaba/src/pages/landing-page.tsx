@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BedDouble, Clock3, Images, Leaf, MapPin,
-  Star, Waves,
+  Star,
 } from 'lucide-react';
 import { Link } from 'wouter';
 import { useGetBusiness, useListGallery, useListMenu } from '../_vendor/api-client-react';
@@ -94,7 +94,7 @@ export default function LandingPage() {
   const [proofIndex, setProofIndex] = useState(0);
   const [proofPaused, setProofPaused] = useState(false);
   const menuItems = menuQuery.data || [];
-  const galleryItems = galleryQuery.data || [];
+  const galleryItems = (galleryQuery.data || []).filter(item => item.imagePath && !item.isPlaceholder);
   const rating = business.data?.rating ?? 0;
   const reviewCount = business.data?.reviewCount ?? 'Google listing not connected';
   const heroImage = menuItems.find(item => item.available && item.imagePath)?.imagePath
@@ -178,7 +178,7 @@ export default function LandingPage() {
                 Explore the menu <ArrowRight size={17} />
               </Link>
               <Link href="/rooms" className="button button-outline magnetic" data-testid="cta-rooms" data-magnetic>
-                Rooms & pool <Waves size={16} />
+                Rooms & stay <BedDouble size={16} />
               </Link>
             </div>
             <div className="hero-facts" data-hero-reveal>
@@ -518,7 +518,7 @@ function EventPhoto({ photo, index }: { photo: GalleryImage; index: number }) {
 }
 
 function AmbienceTile({ photo, index }: { photo: GalleryImage | null; index: number }) {
-  const title = photo?.caption || photo?.section || ['Dining space', 'Rooms', 'Swimming pool', 'Lawn events'][index] || 'Dhaba space';
+  const title = photo?.caption || photo?.section || ['Dining space', 'Rooms', 'Sitting area', 'Lawn events'][index] || 'Dhaba space';
   return (
     <Link href="/gallery" className={`ambience-tile ambience-tile-${index + 1}`} data-testid={`tile-gallery-${index + 1}`}>
       {photo?.imagePath ? (

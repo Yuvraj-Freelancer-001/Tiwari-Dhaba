@@ -1,0 +1,2236 @@
+{
+  "menu": [
+    {
+      "id": 1,
+      "name": "Regular Tea",
+      "price": 15,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Regular Indian milk tea.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 2,
+      "name": "Special Tea",
+      "price": 20,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Specially prepared Indian milk tea.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 3,
+      "name": "Packaged Water",
+      "price": 20,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Bottled drinking water.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 4,
+      "name": "Coffee",
+      "price": 30,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Hot coffee.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 5,
+      "name": "Cold Coffee",
+      "price": 80,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Chilled coffee beverage.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 6,
+      "name": "Lassi",
+      "price": 50,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Traditional chilled yogurt drink.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 7,
+      "name": "Tandoori Tea",
+      "price": 50,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Smoky-style tandoori chai.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 8,
+      "name": "Kheer",
+      "price": 60,
+      "category": "Desserts",
+      "available": true,
+      "imagePath": null,
+      "description": "Traditional rice pudding.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 9,
+      "name": "Cold Drink",
+      "price": 0,
+      "category": "Drinks",
+      "available": true,
+      "imagePath": null,
+      "description": "Soft drink; price varies by brand and size.",
+      "priceIsPlaceholder": true
+    },
+    {
+      "id": 10,
+      "name": "Ice Cream",
+      "price": 0,
+      "category": "Desserts",
+      "available": true,
+      "imagePath": null,
+      "description": "Ice cream; price varies by flavour and serving.",
+      "priceIsPlaceholder": true
+    },
+    {
+      "id": 11,
+      "name": "Regular Thali",
+      "price": 200,
+      "category": "Thalis",
+      "available": true,
+      "imagePath": null,
+      "description": "Dal fry, matar paneer, seasonal vegetables, rice, four rotis, papad and salad.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 12,
+      "name": "Special Thali",
+      "price": 250,
+      "category": "Thalis",
+      "available": true,
+      "imagePath": null,
+      "description": "Dal makhani, mixed vegetables, paneer butter masala, matar pulao, bread selection, two butter rotis, sweet, salad and papad.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 13,
+      "name": "Onion Salad",
+      "price": 20,
+      "category": "Salads",
+      "available": true,
+      "imagePath": null,
+      "description": "Fresh onion salad.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 14,
+      "name": "Vinegar Salad",
+      "price": 30,
+      "category": "Salads",
+      "available": true,
+      "imagePath": null,
+      "description": "Tangy vinegar-pickled salad.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 15,
+      "name": "Green Salad",
+      "price": 60,
+      "category": "Salads",
+      "available": true,
+      "imagePath": null,
+      "description": "Fresh seasonal green salad.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 16,
+      "name": "Arhar Dal Fry",
+      "price": 90,
+      "category": "Dal & Lentils",
+      "available": true,
+      "imagePath": null,
+      "description": "Arhar dal prepared in a traditional style.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 17,
+      "name": "Mixed Dal",
+      "price": 100,
+      "category": "Dal & Lentils",
+      "available": true,
+      "imagePath": null,
+      "description": "Mixed lentils cooked with Indian spices.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 18,
+      "name": "Urad Rajma Dal",
+      "price": 90,
+      "category": "Dal & Lentils",
+      "available": true,
+      "imagePath": null,
+      "description": "Urad dal and kidney bean preparation.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 19,
+      "name": "Dal Tadka",
+      "price": 110,
+      "category": "Dal & Lentils",
+      "available": true,
+      "imagePath": null,
+      "description": "Yellow lentils tempered with spices.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 20,
+      "name": "Butter Dal Fry",
+      "price": 110,
+      "category": "Dal & Lentils",
+      "available": true,
+      "imagePath": null,
+      "description": "Dal fry finished with butter.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 21,
+      "name": "Punjabi Tadka Dal",
+      "price": 110,
+      "category": "Dal & Lentils",
+      "available": true,
+      "imagePath": null,
+      "description": "Punjabi-style dal with a robust tempering.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 22,
+      "name": "Dal Makhani",
+      "price": 120,
+      "category": "Dal & Lentils",
+      "available": true,
+      "imagePath": null,
+      "description": "Slow-style black lentils enriched with butter and cream.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 23,
+      "name": "Tandoori Roti",
+      "price": 10,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Traditional tandoor-baked wheat flatbread.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 24,
+      "name": "Butter Tandoori Roti",
+      "price": 12,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Tandoori roti finished with butter.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 25,
+      "name": "Lachha Paratha",
+      "price": 30,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Layered Indian flatbread.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 26,
+      "name": "Missi Roti",
+      "price": 30,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Gram-flour and wheat flatbread.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 27,
+      "name": "Plain Naan",
+      "price": 30,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Soft tandoor-baked naan.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 28,
+      "name": "Butter Naan",
+      "price": 40,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Naan finished with butter.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 29,
+      "name": "Kashmiri Naan",
+      "price": 60,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Kashmiri-style sweet and nutty naan.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 30,
+      "name": "Garlic Naan",
+      "price": 60,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Naan topped with garlic.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 31,
+      "name": "Aloo Stuffed Naan",
+      "price": 80,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Naan stuffed with potato.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 32,
+      "name": "Paneer Stuffed Naan",
+      "price": 110,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Naan stuffed with paneer.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 33,
+      "name": "Mixed Stuffed Naan",
+      "price": 90,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Naan with mixed stuffing.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 34,
+      "name": "Aloo Paratha",
+      "price": 70,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Wheat flatbread stuffed with spiced potato.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 35,
+      "name": "Paneer Paratha",
+      "price": 100,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Wheat flatbread stuffed with paneer.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 36,
+      "name": "Mixed Paratha",
+      "price": 90,
+      "category": "Breads",
+      "available": true,
+      "imagePath": null,
+      "description": "Paratha with mixed stuffing.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 37,
+      "name": "Boondi Raita",
+      "price": 90,
+      "category": "Raita & Curd",
+      "available": true,
+      "imagePath": null,
+      "description": "Yogurt with boondi.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 38,
+      "name": "Onion Raita",
+      "price": 80,
+      "category": "Raita & Curd",
+      "available": true,
+      "imagePath": null,
+      "description": "Yogurt with onion.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 39,
+      "name": "Mixed Raita",
+      "price": 90,
+      "category": "Raita & Curd",
+      "available": true,
+      "imagePath": null,
+      "description": "Yogurt with mixed ingredients.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 40,
+      "name": "Plain Curd",
+      "price": 80,
+      "category": "Raita & Curd",
+      "available": true,
+      "imagePath": null,
+      "description": "Plain fresh curd.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 41,
+      "name": "Plain Raita",
+      "price": 80,
+      "category": "Raita & Curd",
+      "available": true,
+      "imagePath": null,
+      "description": "Seasoned yogurt raita.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 42,
+      "name": "Aloo Jeera",
+      "price": 90,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Potatoes tossed with cumin.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 43,
+      "name": "Aloo Tomato",
+      "price": 100,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Potato and tomato curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 44,
+      "name": "Aloo Dum",
+      "price": 150,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Spiced dum-style potato curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 45,
+      "name": "Kashmiri Aloo Dum",
+      "price": 250,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Kashmiri-style potato curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 46,
+      "name": "Stuffed Tomato",
+      "price": 200,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Tomatoes stuffed with spiced filling.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 47,
+      "name": "Sev Bhaji",
+      "price": 130,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Traditional curry with sev.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 48,
+      "name": "Sev Masala",
+      "price": 110,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Sev in a spiced gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 49,
+      "name": "Sev Tomato",
+      "price": 120,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Tomato curry with sev.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 50,
+      "name": "Matar Masala",
+      "price": 150,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Green peas in masala gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 51,
+      "name": "Mixed Vegetables",
+      "price": 150,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Seasonal mixed vegetable curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 52,
+      "name": "Seasonal Vegetable",
+      "price": 90,
+      "category": "Vegetarian Curries",
+      "available": true,
+      "imagePath": null,
+      "description": "Seasonal vegetable preparation.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 53,
+      "name": "Matar Paneer",
+      "price": 200,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer and green peas in tomato gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 54,
+      "name": "Kadai Paneer",
+      "price": 220,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer cooked with peppers and kadai spices.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 55,
+      "name": "Handi Paneer",
+      "price": 230,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in a rich handi-style gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 56,
+      "name": "Paneer Butter Masala",
+      "price": 220,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in a creamy tomato-butter gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 57,
+      "name": "Shahi Paneer",
+      "price": 220,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in a rich shahi gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 58,
+      "name": "Khoya Paneer",
+      "price": 240,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer curry enriched with khoya.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 59,
+      "name": "Malai Paneer",
+      "price": 240,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in a creamy malai gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 60,
+      "name": "Paneer Kali Mirch",
+      "price": 250,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer flavoured with black pepper.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 61,
+      "name": "Paneer Korma",
+      "price": 280,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in a rich korma gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 62,
+      "name": "Mushroom Paneer",
+      "price": 250,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Mushroom and paneer curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 63,
+      "name": "Mushroom Masala",
+      "price": 260,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Mushrooms in spiced masala gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 64,
+      "name": "Chilli Paneer Dry",
+      "price": 210,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Dry Indo-Chinese chilli paneer.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 65,
+      "name": "Chilli Paneer Gravy",
+      "price": 240,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Chilli paneer served with gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 66,
+      "name": "Paneer Do Pyaza",
+      "price": 230,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer and onion curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 67,
+      "name": "Paneer Dry Masala",
+      "price": 200,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in a spiced dry masala preparation.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 68,
+      "name": "Veg Kofta",
+      "price": 240,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Vegetable dumplings in curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 69,
+      "name": "Malai Kofta",
+      "price": 270,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Soft kofta in a creamy gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 70,
+      "name": "Paneer Bhujia",
+      "price": 270,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer cooked in a dry, spiced style.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 71,
+      "name": "Paneer Pasanda",
+      "price": 290,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in a rich pasanda gravy.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 72,
+      "name": "Kaju Paneer",
+      "price": 270,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer and cashew curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 73,
+      "name": "Kaju Curry",
+      "price": 300,
+      "category": "Paneer & Main Course",
+      "available": true,
+      "imagePath": null,
+      "description": "Cashews in a rich curry.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 74,
+      "name": "Dry Papad",
+      "price": 20,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Crisp roasted papad.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 75,
+      "name": "Fried Papad",
+      "price": 30,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Crisp fried papad.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 76,
+      "name": "Masala Papad",
+      "price": 60,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Papad topped with masala.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 77,
+      "name": "Vegetable Cutlet",
+      "price": 220,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Crisp vegetable cutlets.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 78,
+      "name": "Paneer Pakora",
+      "price": 150,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer fritters.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 79,
+      "name": "Mixed Pakora",
+      "price": 140,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Assorted vegetable fritters.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 80,
+      "name": "Onion Pakora",
+      "price": 120,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Crisp onion fritters.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 81,
+      "name": "Chilli Potato",
+      "price": 220,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Crispy potatoes tossed in chilli sauce.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 82,
+      "name": "Honey Potato",
+      "price": 220,
+      "category": "Snacks",
+      "available": true,
+      "imagePath": null,
+      "description": "Crispy potatoes with honey-style sauce.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 83,
+      "name": "Plain Maggi",
+      "price": 50,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Classic masala-style instant noodles.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 84,
+      "name": "Vegetable Maggi",
+      "price": 80,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Instant noodles with vegetables.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 85,
+      "name": "Paneer Maggi",
+      "price": 100,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Noodles with paneer.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 86,
+      "name": "Aloo Tikka",
+      "price": 150,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Crisp potato patties.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 87,
+      "name": "Vegetable Noodles",
+      "price": 140,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Stir-fried vegetable noodles.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 88,
+      "name": "Paneer Noodles",
+      "price": 160,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Noodles with paneer.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 89,
+      "name": "Paneer Tikka",
+      "price": 320,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Marinated paneer grilled with spices.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 90,
+      "name": "King Chips",
+      "price": 160,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Crispy chips starter.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 91,
+      "name": "Chilli Dragon",
+      "price": 250,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Spicy Indo-Chinese starter.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 92,
+      "name": "Vegetable Manchurian",
+      "price": 200,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Vegetable dumplings in Manchurian sauce.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 93,
+      "name": "Paneer Manchurian",
+      "price": 240,
+      "category": "Noodles & Starters",
+      "available": true,
+      "imagePath": null,
+      "description": "Paneer in Manchurian sauce.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 94,
+      "name": "Plain Rice",
+      "price": 70,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Steamed plain rice.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 95,
+      "name": "Jeera Rice",
+      "price": 80,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Rice tempered with cumin.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 96,
+      "name": "Fried Rice",
+      "price": 120,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Indo-Chinese vegetable fried rice.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 97,
+      "name": "Fried Rice Chowmein",
+      "price": 160,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Menu item listed as fried rice chowmein; confirm exact preparation.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 98,
+      "name": "Vegetable Pulao",
+      "price": 140,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Fragrant vegetable pulao.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 99,
+      "name": "Paneer Pulao",
+      "price": 180,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Rice pulao with paneer.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 100,
+      "name": "Matar Pulao",
+      "price": 120,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Rice pulao with green peas.",
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 101,
+      "name": "Mushroom Pulao",
+      "price": 160,
+      "category": "Rice & Pulao",
+      "available": true,
+      "imagePath": null,
+      "description": "Rice pulao with mushrooms.",
+      "priceIsPlaceholder": false
+    }
+  ],
+  "rooms": [
+    {
+      "id": 1,
+      "name": "Premium AC Rooms",
+      "imagePath": null,
+      "description": "A comfortable air-conditioned room for a rest on the road.",
+      "blockedDates": [],
+      "pricePerNight": 1500,
+      "priceIsPlaceholder": false
+    },
+    {
+      "id": 2,
+      "name": "Non-AC Rooms",
+      "imagePath": null,
+      "description": "A practical room for a simple, comfortable stay.",
+      "blockedDates": [],
+      "pricePerNight": 1000,
+      "priceIsPlaceholder": false
+    }
+  ],
+  "gallery": [
+    {
+      "id": 1,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 2,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 3,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 4,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 5,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 6,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 7,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 8,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 9,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 10,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 11,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 12,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 13,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 14,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 15,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 16,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 17,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 18,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 19,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 20,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 21,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 22,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 23,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 24,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 25,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 26,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 27,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 28,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 29,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 30,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 31,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 32,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 33,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 34,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 35,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 36,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 37,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 38,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 39,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 40,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 41,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 42,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 43,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 44,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 45,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 46,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 47,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 48,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 49,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 50,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 51,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 52,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 53,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 54,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 55,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 56,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 57,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 58,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 59,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 60,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 61,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 62,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 63,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 64,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 65,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 66,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 67,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 68,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 69,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 70,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 71,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 72,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 73,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 74,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 75,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 76,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 77,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 78,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 79,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 80,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 81,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 82,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 83,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 84,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 85,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 86,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 87,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 88,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 89,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 90,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 91,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 92,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 93,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 94,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 95,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 96,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 97,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 98,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 99,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 100,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 101,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 102,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 103,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 104,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 105,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 106,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 107,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 108,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 109,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 110,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 111,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 112,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 113,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 114,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 115,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 116,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 117,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 118,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 119,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 120,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 121,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 122,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 123,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 124,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 125,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 126,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 127,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 128,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 129,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 130,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 131,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 132,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 133,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 134,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 135,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 136,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 137,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 138,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 139,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 140,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 141,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 142,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 143,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 144,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 145,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 146,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 147,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 148,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 149,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 150,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 151,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 152,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 153,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 154,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 155,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 156,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 157,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 158,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 159,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 160,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 161,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 162,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 163,
+      "caption": "Add real photo here",
+      "section": "Food",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 164,
+      "caption": "Add real photo here",
+      "section": "Rooms",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 165,
+      "caption": "Add real photo here",
+      "section": "Pool",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 166,
+      "caption": "Add real photo here",
+      "section": "Lawn/Events",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 167,
+      "caption": "Add real photo here",
+      "section": "Sitting Area",
+      "imagePath": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": 168,
+      "caption": "Add real photo here",
+      "section": "Corridors",
+      "imagePath": null,
+      "isPlaceholder": true
+    }
+  ],
+  "business": {
+    "name": "Tiwari Dhaba",
+    "type": "Pure vegetarian dhaba",
+    "location": "NH 19, Bhautipratappur, near Bhaunti, Kanpur, Uttar Pradesh 208020",
+    "priceRange": "₹10–₹320",
+    "rating": 3.8,
+    "reviewCount": "507 Google reviews",
+    "categories": [
+      "Drinks",
+      "Desserts",
+      "Thalis",
+      "Salads",
+      "Dal & Lentils",
+      "Breads",
+      "Raita & Curd",
+      "Vegetarian Curries",
+      "Paneer & Main Course",
+      "Snacks",
+      "Noodles & Starters",
+      "Rice & Pulao"
+    ],
+    "hours": "Open 24 hours, every day",
+    "whatsappNumber": null
+  }
+}

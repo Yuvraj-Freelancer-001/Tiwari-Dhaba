@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
-import { Flame } from 'lucide-react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { useLocation } from 'wouter';
 import Lenis from 'lenis';
 import gsap from 'gsap';
@@ -42,89 +41,6 @@ function GoogleAnalytics() {
   }, [measurementId, path]);
 
   return null;
-}
-
-function Preloader() {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    let fallbackTimer = 0;
-    let exitTimer = 0;
-    let active = true;
-    let observer: MutationObserver | null = null;
-    const imagesReady = new Promise<void>(resolve => {
-      const waitForImages = () => {
-        const images = Array.from(document.querySelectorAll<HTMLImageElement>('[data-hero-asset]'));
-        void Promise.all(
-          images.map(image =>
-            image.complete
-              ? Promise.resolve()
-              : new Promise<void>(imageResolve => {
-                  image.addEventListener('load', () => imageResolve(), { once: true });
-                  image.addEventListener('error', () => imageResolve(), { once: true });
-                }),
-          ),
-        ).then(() => resolve());
-      };
-      const hero = document.querySelector<HTMLElement>('[data-hero-assets-loading]');
-      if (!hero || hero.dataset.heroAssetsLoading !== 'true') {
-        waitForImages();
-        return;
-      }
-      observer = new MutationObserver(() => {
-        const currentHero = document.querySelector<HTMLElement>('[data-hero-assets-loading]');
-        if (!currentHero || currentHero.dataset.heroAssetsLoading !== 'true') {
-          observer?.disconnect();
-          waitForImages();
-        }
-      });
-      observer.observe(document.body, {
-        attributes: true,
-        attributeFilter: ['data-hero-assets-loading'],
-        childList: true,
-        subtree: true,
-      });
-    });
-    const finish = () => {
-      if (!active) return;
-      active = false;
-      observer?.disconnect();
-      setVisible(false);
-    };
-
-    fallbackTimer = window.setTimeout(finish, 1200);
-    void imagesReady.then(() => {
-      window.clearTimeout(fallbackTimer);
-      exitTimer = window.setTimeout(finish, 80);
-    });
-
-    return () => {
-      active = false;
-      observer?.disconnect();
-      window.clearTimeout(fallbackTimer);
-      window.clearTimeout(exitTimer);
-    };
-  }, []);
-
-  return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          className="site-preloader"
-          initial={{ y: 0 }}
-          exit={{ y: '-100%' }}
-          transition={{ duration: 0.28, ease: [0.76, 0, 0.24, 1] }}
-          role="status"
-          aria-label="Loading Tiwari Dhaba"
-          data-testid="site-preloader"
-        >
-          <span className="preloader-mark"><Flame size={25} strokeWidth={1.6} /></span>
-          <span className="preloader-name">Tiwari Dhaba</span>
-          <span className="preloader-track"><span /></span>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
 }
 
 function MagneticCursor() {
@@ -231,21 +147,9 @@ export function MotionExperience({ children }: { children: React.ReactNode }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const context = gsap.context(() => {
-      if (path === '/') {
-        const heroCopy = gsap.utils.toArray<HTMLElement>('[data-hero-reveal]');
-        if (heroCopy.length) {
-          gsap.fromTo(
-            heroCopy,
-            { y: 34, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.78, stagger: 0.12, ease: 'power3.out', delay: 0.08 },
-          );
-        }
-        gsap.fromTo(
-          '[data-hero-art]',
-          { scale: 1.1, opacity: 0.75 },
-          { scale: 1, opacity: 1, duration: 1.35, ease: 'power2.out', delay: 0.12 },
-        );
-      }
+      // No hero entrance animation on purpose: the page is prerendered, so the
+      // headline and hero image are already visible on first paint and must not
+      // be hidden and re-faded (that delays Largest Contentful Paint).
 
       gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach(element => {
         const distance = Number(element.dataset.depth || 20);
@@ -283,7 +187,6 @@ export function MotionExperience({ children }: { children: React.ReactNode }) {
 
   return (
     <div ref={rootRef} className="motion-experience">
-      <Preloader />
       <MagneticCursor />
       <GoogleAnalytics />
       {children}
