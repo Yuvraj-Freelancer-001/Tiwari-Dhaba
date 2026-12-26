@@ -86,7 +86,7 @@ export default function RatePage() {
   const [submitting, setSubmitting] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [customReview, setCustomReview] = useState('');
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const generatedReview = useMemo(() => buildReview([...selected]), [selected]);
   const review = generatedReview;

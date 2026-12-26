@@ -349,7 +349,7 @@ function GalleryCard({item,onOpen}:{item:GalleryImage;onOpen:(item:GalleryImage)
   return <figure className="overflow-hidden rounded-2xl border border-[#dfd1bc] bg-card p-3">
     {hasRealPhoto
       ? <button type="button" className="gallery-thumb-button tap-scale" onClick={()=>onOpen(item)} aria-label={`Open ${item.caption||item.section} photo`} data-testid={`button-gallery-zoom-${item.id}`}>
-          <img className="h-56 w-full rounded-xl object-cover" src={item.imagePath} alt={`${item.caption} at Tiwari Dhaba, Kanpur`} loading="lazy" width={900} height={700}/>
+          <img className="h-56 w-full rounded-xl object-cover" src={item.imagePath ?? undefined} alt={`${item.caption} at Tiwari Dhaba, Kanpur`} loading="lazy" width={900} height={700}/>
         </button>
       : <Placeholder tall label={`${item.section} photo`}/>}
     <figcaption className="px-1 pb-1 pt-3 text-sm font-semibold">{item.caption||item.section}</figcaption>
