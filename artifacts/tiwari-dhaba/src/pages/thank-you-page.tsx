@@ -1,19 +1,14 @@
 import { useEffect } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
+import { trackEvent } from '../lib/analytics';
 
 export default function ThankYouPage() {
   const [location] = useLocation();
   const kind = new URLSearchParams(location.split('?')[1] || '').get('kind') || 'visit';
 
   useEffect(() => {
-    window.gtag?.('event', 'thank_you_view', { kind });
+    trackEvent('thank_you_view', { kind });
   }, [kind]);
 
   return (

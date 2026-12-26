@@ -5,43 +5,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
 gsap.registerPlugin(ScrollTrigger);
-
-function GoogleAnalytics() {
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
-  const [path] = useLocation();
-
-  useEffect(() => {
-    if (!measurementId || !/^G-[A-Z0-9]+$/i.test(measurementId)) return;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = (...args: unknown[]) => window.dataLayer?.push(args);
-    window.gtag('js', new Date());
-    window.gtag('config', measurementId, { send_page_view: false });
-
-    if (!document.getElementById('tiwari-ga4-script')) {
-      const script = document.createElement('script');
-      script.id = 'tiwari-ga4-script';
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-      document.head.appendChild(script);
-    }
-  }, [measurementId]);
-
-  useEffect(() => {
-    if (measurementId) {
-      window.gtag?.('event', 'page_view', { page_path: path, page_title: document.title });
-    }
-  }, [measurementId, path]);
-
-  return null;
-}
 
 function MagneticCursor() {
   const [enabled, setEnabled] = useState(false);
@@ -188,7 +152,6 @@ export function MotionExperience({ children }: { children: React.ReactNode }) {
   return (
     <div ref={rootRef} className="motion-experience">
       <MagneticCursor />
-      <GoogleAnalytics />
       {children}
     </div>
   );

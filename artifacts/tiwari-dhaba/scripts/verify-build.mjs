@@ -111,6 +111,17 @@ for (const name of ['google01adbab9bd7ca6b7.html', 'google7a792c9c78cab107.html'
   if (existsSync(file)) check(`${name} content exact`, (await read(name)).trim() === `google-site-verification: ${name}`);
 }
 
+// Google Tag Manager: present everywhere public when GTM_ID is valid, otherwise absent.
+const gtmId = (process.env.GTM_ID || '').trim().toUpperCase();
+const gtmOn = /^GTM-[A-Z0-9]{4,12}$/.test(gtmId);
+for (const file of [...Object.keys(contentPages), 'admin.html']) {
+  if (!existsSync(path.join(dist, file))) continue;
+  const html = await read(file);
+  const expected = gtmOn && file !== 'admin.html';
+  check(`${file}: GTM ${expected ? 'present' : 'absent'}`, expected ? html.includes(`'dataLayer','${gtmId}'`) && html.includes(`ns.html?id=${gtmId}`) : !html.includes('googletagmanager.com'));
+  check(`${file}: no separate GA4 script`, !html.includes('gtag/js'));
+}
+
 // robots + sitemap
 const robots = existsSync(path.join(dist, 'robots.txt')) ? await read('robots.txt') : '';
 check('robots.txt has Sitemap line', robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`));

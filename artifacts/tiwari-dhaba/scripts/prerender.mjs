@@ -24,6 +24,10 @@ const snapshotFile = path.join(root, 'src/data/snapshot.json');
 
 const SITE_URL = (process.env.SITE_URL || 'https://tiwari-dhaba-navy.vercel.app').trim().replace(/\/+$/, '');
 const API_URL = (process.env.PRERENDER_API_URL || process.env.VITE_API_URL || 'https://tiwari-dhaba.onrender.com').trim().replace(/\/+$/, '');
+// Google Tag Manager is optional. It is added only when GTM_ID is set to a
+// well-formed container ID; otherwise no tracking code is emitted at all.
+const GTM_ID = (process.env.GTM_ID || '').trim().toUpperCase();
+const GTM_VALID = /^GTM-[A-Z0-9]{4,12}$/.test(GTM_ID);
 const STRICT = process.env.PRERENDER_STRICT === '1'; // any render error fails the build
 const REQUIRE_LIVE = process.env.PRERENDER_REQUIRE_LIVE_DATA === '1'; // snapshot fallback fails the build
 
@@ -119,8 +123,15 @@ function fileFor(route) {
   return route === '/' ? 'index.html' : `${route.slice(1)}.html`;
 }
 
-function buildHtml(template, { headHtml, appHtml = '', seed = null }) {
+const gtmHead = `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');</script>`;
+const gtmBody = `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>`;
+
+function buildHtml(template, { headHtml, appHtml = '', seed = null, analytics = true }) {
   let html = template;
+  if (GTM_VALID && analytics) {
+    html = inject(html, '<!--td-gtm-head-->', { pattern: /<head>/i, build: c => `<head>\n${c}` }, gtmHead);
+    html = inject(html, '<!--td-gtm-body-->', { pattern: /<body>/i, build: c => `<body>\n${c}` }, gtmBody);
+  }
   html = inject(html, '<!--td-head-->', { pattern: /<\/head>/i, build: c => `${c}\n</head>` }, headHtml);
   html = inject(html, '<!--td-body-->', { pattern: /<div id="root"><\/div>/i, build: c => `<div id="root">${c}</div>` }, appHtml);
   const dataScript = seed ? `<script>window.__TD_DATA__=${safeJson(seed)}</script>` : '';
@@ -173,6 +184,8 @@ async function main() {
     warn(`could not load the server bundle, pages will be client-rendered with correct <head> only:\n${error?.stack || error}`);
   }
 
+  if (GTM_ID && !GTM_VALID) warn(`GTM_ID "${GTM_ID}" does not look like GTM-XXXXXXX; no tracking code added.`);
+  log(GTM_VALID ? `Google Tag Manager: ${GTM_ID}` : 'Google Tag Manager: not configured (GTM_ID unset)');
   const data = await loadSiteData();
   const failures = [];
   const written = [];
@@ -209,7 +222,8 @@ async function main() {
   }
 
   for (const route of shellPaths) {
-    await write(route, buildHtml(template, { headHtml: headFor(route) }));
+    // No tracking on the owner's admin screen.
+    await write(route, buildHtml(template, { headHtml: headFor(route), analytics: route !== '/admin' }));
   }
 
   // Real 404 page (served with HTTP 404 by the host).

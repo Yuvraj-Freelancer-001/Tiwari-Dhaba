@@ -25,13 +25,14 @@ import {
 } from './_vendor/api-client-react';
 import type { Booking, GalleryImage, MenuItem, Order, RoomType } from './_vendor/api-client-react';
 import { uploadDhabaImage } from '@/lib/uploads';
+import { trackEvent } from '@/lib/analytics';
 
 export const queryClient = new QueryClient();
 const categories = ['Drinks', 'Desserts', 'Thalis', 'Salads', 'Dal & Lentils', 'Breads', 'Raita & Curd', 'Vegetarian Curries', 'Paneer & Main Course', 'Snacks', 'Noodles & Starters', 'Rice & Pulao'];
 const gallerySections = ['Food', 'Rooms', 'Pool', 'Lawn/Events', 'Sitting Area', 'Corridors'];
 type Cart = Record<number, number>;
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
-declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => { open: () => void }; gtag?: (...args: unknown[]) => void; } }
+declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => { open: () => void }; } }
 
 function money(amount: number) { return `₹${Number(amount || 0).toLocaleString('en-IN')}`; }
 function WhatsAppButton({ number, message }: { number?: string | null; message: string }) {
@@ -236,7 +237,7 @@ function MenuPage() {
     e.preventDefault(); const fd=new FormData(e.currentTarget);
     try {
       const order = await createOrder.mutateAsync({data:{customerName:String(fd.get('customerName')).trim(),phone:String(fd.get('phone')).trim(),fulfillment:String(fd.get('fulfillment')) as 'dine-in'|'pickup',paymentMethod:(hasUnconfirmedPrice?'counter':String(fd.get('paymentMethod'))) as 'counter'|'online',items:Object.entries(cart).map(([id,quantity])=>({menuItemId:Number(id),quantity}))}});
-      window.gtag?.('event', 'order_submitted', { payment_method: order.paymentMethod, fulfillment: order.fulfillment, has_unconfirmed_prices: order.items.some(item => item.priceIsPlaceholder) });
+      trackEvent('order_submitted', { payment_method: order.paymentMethod, fulfillment: order.fulfillment, has_unconfirmed_prices: order.items.some(item => item.priceIsPlaceholder) });
       setDone(order); setCart({}); setCheckout(false);
       await qc.invalidateQueries({queryKey:getListOrdersQueryKey()});
       if (fd.get('paymentMethod') === 'online') await startOrderPayment(order);
@@ -292,7 +293,7 @@ function RoomsPage() {
     const f=new FormData(e.currentTarget);
     try {
       const result=await create.mutateAsync({data:{customerName:String(f.get('name')).trim(),phone:String(f.get('phone')).trim(),checkIn:String(f.get('checkIn')),checkOut:String(f.get('checkOut')),guests:Number(f.get('guests')),roomTypeId:Number(f.get('roomTypeId')),paymentMethod:String(f.get('paymentMethod')) as 'counter'|'online'}});
-      window.gtag?.('event', 'booking_request_submitted', { room_type: result.roomTypeName, payment_method: result.paymentMethod });
+      trackEvent('booking_request_submitted', { room_type: result.roomTypeName, payment_method: result.paymentMethod });
       setBooking(result);
       await qc.invalidateQueries({queryKey:getListBookingsQueryKey()});
       if(result.paymentMethod==='online')await startBookingPayment(result);
