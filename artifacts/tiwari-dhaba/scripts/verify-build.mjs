@@ -74,6 +74,22 @@ for (const [file, spec] of Object.entries(contentPages)) {
   check(`${file}: no unconfirmed Swimming Pool amenity`, !blocks.some(b => /Swimming Pool/i.test(b)));
 }
 
+// Structured data that must be in the raw HTML
+const typesIn = async file => {
+  const html = await read(file);
+  const block = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1];
+  if (!block) return [];
+  return JSON.parse(block)['@graph'].flatMap(node => [node['@type']].flat());
+};
+for (const [file, wanted] of Object.entries({
+  'index.html': ['WebSite', 'Restaurant', 'LodgingBusiness', 'EventVenue', 'FAQPage'],
+  'menu.html': ['Restaurant', 'Menu', 'BreadcrumbList'],
+  'rooms.html': ['Restaurant', 'LodgingBusiness', 'BreadcrumbList'],
+})) {
+  const types = existsSync(path.join(dist, file)) ? await typesIn(file) : [];
+  for (const type of wanted) check(`${file}: JSON-LD has ${type}`, types.includes(type), types.join(','));
+}
+
 // Client-only pages must be noindex but still exist (deep links / refresh).
 for (const file of ['rate.html', 'thank-you.html', 'order-confirmation.html', 'booking-confirmation.html', 'admin.html']) {
   if (!existsSync(path.join(dist, file))) { check(`${file} exists`, false); continue; }

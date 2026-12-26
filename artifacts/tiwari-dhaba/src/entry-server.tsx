@@ -15,16 +15,11 @@ import {
   getListMenuQueryKey,
   getListRoomsQueryKey,
 } from './_vendor/api-client-react';
-import type { Business, GalleryImage, MenuItem, RoomType } from './_vendor/api-client-react';
 import { headTagsHtml, INDEXABLE_PATHS, PAGES, resolveSeo } from './lib/seo-data';
+import type { SiteData } from './lib/site-data';
+import { jsonLdHtml } from './lib/structured-data';
 
-export type SiteData = {
-  business: Business;
-  menu: MenuItem[];
-  rooms: RoomType[];
-  gallery: GalleryImage[];
-};
-
+export type { SiteData };
 export { INDEXABLE_PATHS, PAGES };
 
 export function render(path: string, data: SiteData): { appHtml: string; headHtml: string } {
@@ -37,7 +32,10 @@ export function render(path: string, data: SiteData): { appHtml: string; headHtm
   client.setQueryData(getListGalleryQueryKey(), data.gallery);
 
   const appHtml = renderToString(<ServerApp client={client} path={path} />);
-  return { appHtml, headHtml: headTagsHtml(resolveSeo(path)) };
+  const headHtml = [headTagsHtml(resolveSeo(path)), jsonLdHtml(path, data)]
+    .filter(Boolean)
+    .join('\n');
+  return { appHtml, headHtml };
 }
 
 /** Head tags only — used for pages that stay client-rendered (admin, thank-you…). */

@@ -5,9 +5,10 @@ import {
   Star,
 } from 'lucide-react';
 import { Link } from 'wouter';
-import { useGetBusiness, useListGallery, useListMenu } from '../_vendor/api-client-react';
+import { useGetBusiness, useListGallery, useListMenu, useListRooms } from '../_vendor/api-client-react';
 import type { GalleryImage, MenuItem } from '../_vendor/api-client-react';
 import { BUSINESS_ADDRESS_FULL, GOOGLE_MAPS_URL } from '../lib/business';
+import { buildFaq } from '../lib/faq';
 
 const proofSlides = [
   { label: 'Google rating', value: 'rating' },
@@ -90,6 +91,7 @@ export default function LandingPage() {
   const business = useGetBusiness();
   const menuQuery = useListMenu();
   const galleryQuery = useListGallery();
+  const roomsQuery = useListRooms();
   const [category, setCategory] = useState('All');
   const [proofIndex, setProofIndex] = useState(0);
   const [proofPaused, setProofPaused] = useState(false);
@@ -100,6 +102,7 @@ export default function LandingPage() {
   const heroImage = menuItems.find(item => item.available && item.imagePath)?.imagePath
     || galleryItems.find(item => item.imagePath)?.imagePath
     || '/tiwari-dhaba-feast.webp';
+  const faqItems = buildFaq(roomsQuery.data || []);
   // Build the tab list from whatever categories the owner's actual menu
   // items use, instead of a fixed guess — a fixed list silently shows
   // nothing when it doesn't match the real category names in the data.
@@ -121,37 +124,9 @@ export default function LandingPage() {
     return () => window.clearInterval(interval);
   }, [proofPaused]);
 
-  // FAQPage structured data for the FAQ section below — kept in sync with the
-  // visible <details> text so it matches Google's requirement that schema
-  // mirror on-page content. Scoped to the homepage only (not injected
-  // globally in index.html) since this is where the FAQ content actually
-  // lives, and useful for both classic rich-result eligibility and
-  // AI/voice answer extraction (GEO).
-  useEffect(() => {
-    const faqs: Array<[string, string]> = [
-      ['Is Tiwari Dhaba fully vegetarian?', 'Yes. Tiwari Dhaba is a pure vegetarian dhaba in Kanpur, serving only vegetarian North Indian food.'],
-      ['When is the dhaba open?', 'Tiwari Dhaba is open 24 hours, every day of the week, on NH 19 near Bhaunti, Kanpur.'],
-      ['Is there parking at Tiwari Dhaba?', 'Yes. Tiwari Dhaba has on-site parking space for customers, right on the highway.'],
-      ['Can I book a room?', 'Yes. Premium AC rooms are ₹1,500 per night and Non-AC rooms are ₹1,000 per night. Submit a request online and the booking is confirmed by the owner.'],
-      ['What payment methods does Tiwari Dhaba accept?', 'Tiwari Dhaba currently accepts cash payments at the counter.'],
-      ['Can I reserve a table in advance?', 'Tiwari Dhaba is a walk-in dhaba; advance table reservations are not available online. Please check the Google listing for any updates before travelling.'],
-      ['Can the team accommodate dietary requests or large groups?', 'The dhaba is pure vegetarian and has an event lawn for functions. Specific dietary accommodations and event arrangements should be confirmed with the owner.'],
-    ];
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = 'faq-jsonld';
-    script.text = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqs.map(([question, answer]) => ({
-        '@type': 'Question',
-        name: question,
-        acceptedAnswer: { '@type': 'Answer', text: answer },
-      })),
-    });
-    document.head.appendChild(script);
-    return () => { document.getElementById('faq-jsonld')?.remove(); };
-  }, []);
+  // FAQPage structured data is emitted into the prerendered <head> from the same
+  // list (src/lib/faq.ts + src/lib/structured-data.ts), so it is visible to
+  // crawlers without running JavaScript.
 
   const proofValue = proofSlides[proofIndex].value === 'rating'
     ? (rating > 0 ? `${rating} / 5` : 'View Google listing')
@@ -187,11 +162,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div
-            className="hero-art-wrap"
-            data-hero-art
-            data-hero-assets-loading={business.isLoading || menuQuery.isLoading || galleryQuery.isLoading ? 'true' : 'false'}
-          >
+          <div className="hero-art-wrap" data-hero-art>
             {heroImage ? (
               <img
                 src={heroImage}
@@ -459,34 +430,12 @@ export default function LandingPage() {
           <h2 id="faq-title" className="section-title serif">A few useful <em>answers.</em></h2>
         </div>
         <div className="faq-list" data-reveal>
-          <details className="faq-item">
-            <summary>Is Tiwari Dhaba fully vegetarian?<span>+</span></summary>
-            <p>Yes. Tiwari Dhaba is a pure vegetarian dhaba in Kanpur, serving only vegetarian North Indian food.</p>
-          </details>
-          <details className="faq-item">
-            <summary>When is the dhaba open?<span>+</span></summary>
-            <p>Tiwari Dhaba is open 24 hours, every day of the week, on NH 19 near Bhaunti, Kanpur.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Is there parking at Tiwari Dhaba?<span>+</span></summary>
-            <p>Yes. Tiwari Dhaba has on-site parking space for customers, right on the highway.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Can I book a room?<span>+</span></summary>
-            <p>Yes. Premium AC rooms are ₹1,500 per night and Non-AC rooms are ₹1,000 per night. Submit a request online and the booking is confirmed by the owner.</p>
-          </details>
-          <details className="faq-item">
-            <summary>What payment methods does Tiwari Dhaba accept?<span>+</span></summary>
-            <p>Tiwari Dhaba currently accepts cash payments at the counter.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Can I reserve a table in advance?<span>+</span></summary>
-            <p>Tiwari Dhaba is a walk-in dhaba; advance table reservations are not available online. Please check the Google listing for any updates before travelling.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Can the team accommodate dietary requests or large groups?<span>+</span></summary>
-            <p>The dhaba is pure vegetarian and has an event lawn for functions. Specific dietary accommodations and event arrangements should be confirmed with the owner.</p>
-          </details>
+          {faqItems.map(item => (
+            <details className="faq-item" key={item.q}>
+              <summary>{item.q}<span aria-hidden="true">+</span></summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
