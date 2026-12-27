@@ -29,7 +29,7 @@ function OwnerPhotoPlaceholder({ title, className = '' }: { title: string; class
 function MenuSpotlightCard({ item }: { item: MenuItem }) {
   const [objectPosition, setObjectPosition] = useState('50% 50%');
   return (
-    <Link href="/menu" onClick={() => { try { sessionStorage.setItem('td-focus-item', String(item.id)); } catch { /* ignore */ } window.scrollTo({ top: 0 }); }} className="spotlight-link-wrap tap-scale" aria-label={`View ${item.name} on the full menu`}>
+    <Link href="/menu" onClick={() => { try { sessionStorage.setItem('td-focus-item', String(item.id)); } catch { /* ignore */ } window.scrollTo({ top: 0 }); }} className="spotlight-link-wrap tap-scale">
       <article className="menu-spotlight-card" data-testid={`spotlight-menu-${item.id}`}>
       <span className="menu-spotlight-image group">
         {item.imagePath ? (
@@ -202,20 +202,21 @@ export default function LandingPage() {
                 <span className="hero-art-caption">An owner-supplied photo or video can be added here</span>
               </div>
             )}
-            <a className="hero-rating-card" data-testid="text-google-rating" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" aria-label={rating > 0 ? `${rating} out of 5 on Google; open Google listing` : 'Open Tiwari Dhaba Google listing to view current rating and reviews'}>
-              {rating > 0 ? <><div className="rating-stars"><Star size={14} fill="currentColor" /><span>{rating} / 5</span></div><span>{reviewCount} Google reviews</span></> : <><div className="rating-stars"><MapPin size={14}/><span>Find us on Google</span></div><span>View current rating & reviews ↗</span></>}
+            <a className="hero-rating-card" data-testid="text-google-rating" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">
+              <span className="sr-only">Open Google listing: </span>
+              {rating > 0 ? <><div className="rating-stars"><Star size={14} fill="currentColor" /><span>{rating} / 5</span></div><span>{/review/i.test(reviewCount) ? reviewCount : `${reviewCount} Google reviews`}</span></> : <><div className="rating-stars"><MapPin size={14}/><span>Find us on Google</span></div><span>View current rating & reviews ↗</span></>}
             </a>
             <span className="hero-side-note">KANPUR · OPEN 24 / 7</span>
           </div>
-          <a href="#story" className="hero-scroll-hint" aria-label="Scroll to the Tiwari Dhaba story">
+          <a href="#story" className="hero-scroll-hint">
             Scroll to discover <ArrowDown size={15} />
           </a>
         </div>
         <div className="hero-bottom-rule" aria-hidden="true" />
       </section>
 
-      <div className="marquee-strip" aria-label="Pure vegetarian food in Kanpur, open 24 hours">
-        <div className="marquee-track" aria-hidden="true">
+      <div className="marquee-strip" aria-hidden="true">
+        <div className="marquee-track">
           {Array.from({ length: 4 }, (_, index) => (
             <span key={index}>PURE VEGETARIAN <i>✳</i> KANPUR <i>✳</i> OPEN 24 HOURS <i>✳</i> A GOOD MEAL, ANY HOUR <i>✳</i></span>
           ))}
