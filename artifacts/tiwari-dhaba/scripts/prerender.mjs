@@ -94,12 +94,14 @@ const SEED_KEYS = {
   '/rooms': ['business', 'rooms'],
   '/gallery': ['business', 'gallery'],
   '/reviews': ['business'],
+  '/event-lawn': ['business', 'gallery'],
+  '/contact': ['business'],
 };
 
 // Only used if the server bundle cannot be loaded: keeps every URL working
 // (as a client-rendered page) instead of returning 404. Keep in sync with
 // src/lib/seo-data.ts.
-const FALLBACK_CONTENT_ROUTES = ['/', '/menu', '/rooms', '/gallery', '/reviews', '/privacy-policy'];
+const FALLBACK_CONTENT_ROUTES = ['/', '/menu', '/rooms', '/gallery', '/reviews', '/event-lawn', '/contact', '/privacy-policy'];
 const FALLBACK_SHELL_ROUTES = ['/rate', '/thank-you', '/order-confirmation', '/booking-confirmation', '/admin'];
 
 // ------------------------------------------------------------ templating ----
@@ -241,6 +243,7 @@ async function main() {
   const lastmod = process.env.SITEMAP_LASTMOD || new Date().toISOString().slice(0, 10);
   await writeFile(path.join(publicDir, 'sitemap.xml'), sitemapXml(contentPaths, lastmod));
   await writeFile(path.join(publicDir, 'robots.txt'), robotsTxt());
+  if (entry) await writeFile(path.join(publicDir, 'llms.txt'), entry.llmsTxt(data));
 
   log(`wrote ${written.length} pages: ${written.join(', ')}`);
   log(`sitemap.xml (${contentPaths.length} URLs, lastmod ${lastmod}) and robots.txt for ${SITE_URL}`);

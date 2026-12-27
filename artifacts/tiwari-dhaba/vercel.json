@@ -6,6 +6,8 @@
     { "source": "/rooms", "destination": "/rooms.html" },
     { "source": "/gallery", "destination": "/gallery.html" },
     { "source": "/reviews", "destination": "/reviews.html" },
+    { "source": "/event-lawn", "destination": "/event-lawn.html" },
+    { "source": "/contact", "destination": "/contact.html" },
     { "source": "/privacy-policy", "destination": "/privacy-policy.html" },
     { "source": "/rate", "destination": "/rate.html" },
     { "source": "/thank-you", "destination": "/thank-you.html" },
@@ -19,6 +21,8 @@
     { "source": "/rooms.html", "destination": "/rooms", "permanent": true },
     { "source": "/gallery.html", "destination": "/gallery", "permanent": true },
     { "source": "/reviews.html", "destination": "/reviews", "permanent": true },
+    { "source": "/event-lawn.html", "destination": "/event-lawn", "permanent": true },
+    { "source": "/contact.html", "destination": "/contact", "permanent": true },
     { "source": "/privacy-policy.html", "destination": "/privacy-policy", "permanent": true }
   ],
   "headers": [

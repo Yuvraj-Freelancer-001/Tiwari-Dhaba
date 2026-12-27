@@ -36,10 +36,15 @@ const contentPages = {
   'rooms.html': { path: '/rooms', mustContain: ['Premium AC Rooms', 'Non-AC Rooms', '₹1,500', '₹1,000'] },
   'gallery.html': { path: '/gallery', mustContain: ['Tiwari Dhaba'] },
   'reviews.html': { path: '/reviews', mustContain: ['Tiwari Dhaba', 'Google'] },
+  'event-lawn.html': { path: '/event-lawn', mustContain: ['Event lawn near Panki, Kanpur', 'NH 19', '+91 96701 35454'] },
+  'contact.html': { path: '/contact', mustContain: ['Contact Tiwari Dhaba', 'Bhautipratappur', '208020', '+91 96701 35454'] },
   'privacy-policy.html': { path: '/privacy-policy', mustContain: ['Tiwari Dhaba'] },
 };
 const extraPages = process.env.VERIFY_EXTRA_PAGES ? JSON.parse(process.env.VERIFY_EXTRA_PAGES) : {};
 Object.assign(contentPages, extraPages);
+
+check('llms.txt exists with address and phone', existsSync(path.join(dist, 'llms.txt'))
+  && /208020/.test(await read('llms.txt')) && /96701 35454/.test(await read('llms.txt')));
 
 for (const [file, spec] of Object.entries(contentPages)) {
   if (!existsSync(path.join(dist, file))) { check(`${file} exists`, false); continue; }

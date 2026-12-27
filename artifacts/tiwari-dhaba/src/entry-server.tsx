@@ -22,6 +22,7 @@ import { jsonLdHtml } from './lib/structured-data';
 
 export type { SiteData };
 export { INDEXABLE_PATHS, PAGES };
+export { llmsTxt } from './lib/llms';
 
 // The two fonts every page uses above the fold.
 const FONT_PRELOADS = ['/fonts/dm-sans-latin.woff2', '/fonts/fraunces-latin.woff2']

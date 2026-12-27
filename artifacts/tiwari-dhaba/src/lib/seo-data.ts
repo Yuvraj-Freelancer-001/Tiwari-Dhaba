@@ -18,7 +18,7 @@ export type PageSeo = {
 
 export const PAGES: Record<string, PageSeo> = {
   '/': {
-    title: 'Tiwari Dhaba | Pure Veg Dhaba on NH 19, Kanpur',
+    title: 'Tiwari Dhaba | Pure Veg Dhaba & Rooms on NH 19, Kanpur',
     description:
       'Pure vegetarian dhaba on NH 19 near Bhaunti, Panki, Kanpur. Open 24 hours. Thalis, paneer, dal and tandoori breads, plus AC and Non-AC rooms and an event lawn.',
     indexable: true,
@@ -56,6 +56,22 @@ export const PAGES: Record<string, PageSeo> = {
     indexable: true,
     changefreq: 'monthly',
     priority: 0.6,
+  },
+  '/event-lawn': {
+    title: 'Event Lawn near Panki, Kanpur | Tiwari Dhaba',
+    description:
+      'Plan a function at the Tiwari Dhaba event lawn on NH 19 near Panki, Kanpur. Pure vegetarian food and rooms on site. Call or WhatsApp to check dates.',
+    indexable: true,
+    changefreq: 'monthly',
+    priority: 0.8,
+  },
+  '/contact': {
+    title: 'Contact, Phone & Directions | Tiwari Dhaba Kanpur',
+    description:
+      'Call or WhatsApp Tiwari Dhaba, open 24 hours on NH 19 near Bhaunti, Panki, Kanpur 208020. Get directions on Google Maps and see the address.',
+    indexable: true,
+    changefreq: 'monthly',
+    priority: 0.8,
   },
   '/privacy-policy': {
     title: 'Privacy Information | Tiwari Dhaba',

@@ -6,7 +6,7 @@ import {
 import { Link } from 'wouter';
 import { useGetBusiness, useListGallery, useListMenu, useListRooms } from '../_vendor/api-client-react';
 import type { GalleryImage, MenuItem } from '../_vendor/api-client-react';
-import { BUSINESS_ADDRESS_FULL, GOOGLE_MAPS_URL } from '../lib/business';
+import { BUSINESS_ADDRESS_FULL, BUSINESS_PHONE_DIGITS, GOOGLE_MAPS_URL } from '../lib/business';
 import { buildFaq } from '../lib/faq';
 import { HERO_HEIGHT, HERO_SIZES, HERO_WIDTH, heroSrcSet, isDefaultHero, pickHeroImage } from '../lib/hero';
 
@@ -110,6 +110,12 @@ export default function LandingPage() {
   const spotlightItems = menuItems
     .filter(item => item.available && (category === 'All' || item.category === category))
     .slice(0, 3);
+  const prices = menuItems
+    .filter(item => item.available && !item.priceIsPlaceholder && item.price > 0)
+    .map(item => item.price);
+  const priceText = prices.length
+    ? `₹${Math.min(...prices)}–₹${Math.max(...prices)} per menu item`
+    : 'Prices on the menu page';
   const eventPhotos = galleryItems.filter(item => item.section === 'Lawn/Events').slice(0, 2);
   const ambiencePhotos = galleryItems.filter(item => item.section !== 'Lawn/Events').slice(0, 4);
 
@@ -318,17 +324,14 @@ export default function LandingPage() {
             <span className="event-number">02</span>
             <p className="serif">A lawn for<br /><em>the moments that matter.</em></p>
             <Link href="/gallery" className="text-link" data-testid="link-event-gallery">Explore the spaces <ArrowRight size={15} /></Link>
-            {business.data?.whatsappNumber ? (
-              <a
-                href={`https://wa.me/${business.data.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Tiwari Dhaba, I would like to ask about event lawn availability and arrangements.')}`}
-                className="text-link mt-3"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="link-event-enquiry"
-              >Ask about event availability <ArrowUpRight size={15} /></a>
-            ) : (
-              <p className="event-owner-note">Event enquiries will be enabled once the owner’s WhatsApp number is added.</p>
-            )}
+            <a
+              href={`https://wa.me/${(business.data?.whatsappNumber || BUSINESS_PHONE_DIGITS).replace(/\D/g, '')}?text=${encodeURIComponent('Hello Tiwari Dhaba, I would like to ask about event lawn availability and arrangements.')}`}
+              className="text-link mt-3"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-event-enquiry"
+            >Ask about event availability <ArrowUpRight size={15} /></a>
+            <Link href="/event-lawn" className="text-link mt-3" data-testid="link-event-page">Event lawn details <ArrowRight size={15} /></Link>
           </div>
         </div>
         <p className="fine-print event-disclaimer">Event photos and response-time information have not been supplied yet. No response-time promise is made here.</p>
@@ -417,10 +420,11 @@ export default function LandingPage() {
           <p className="body-copy">{BUSINESS_ADDRESS_FULL}. Directly on the highway near Bhaunti — use Google Maps for live directions.</p>
           <div className="visit-details">
             <div><Clock3 size={17} /><span><strong>Open 24 hours</strong><small>Every day</small></span></div>
-            <div><Leaf size={17} /><span><strong>Pure vegetarian</strong><small>₹1–200 per menu item</small></span></div>
+            <div><Leaf size={17} /><span><strong>Pure vegetarian</strong><small>{priceText}</small></span></div>
           </div>
           <p className="fine-print">Parking details have not been confirmed.</p>
           <MapsSearchLink />
+          <Link href="/contact" className="text-link" data-testid="link-visit-contact">Contact page and map <ArrowRight size={15} /></Link>
         </div>
       </section>
 
