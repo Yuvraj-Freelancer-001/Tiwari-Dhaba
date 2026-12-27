@@ -15,12 +15,18 @@ import {
   getListMenuQueryKey,
   getListRoomsQueryKey,
 } from './_vendor/api-client-react';
+import { heroPreloadHtml, pickHeroImage } from './lib/hero';
 import { headTagsHtml, INDEXABLE_PATHS, PAGES, resolveSeo } from './lib/seo-data';
 import type { SiteData } from './lib/site-data';
 import { jsonLdHtml } from './lib/structured-data';
 
 export type { SiteData };
 export { INDEXABLE_PATHS, PAGES };
+
+// The two fonts every page uses above the fold.
+const FONT_PRELOADS = ['/fonts/dm-sans-latin.woff2', '/fonts/fraunces-latin.woff2']
+  .map(href => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin />`)
+  .join('\n');
 
 export function render(path: string, data: SiteData): { appHtml: string; headHtml: string } {
   const client = new QueryClient({
@@ -32,7 +38,10 @@ export function render(path: string, data: SiteData): { appHtml: string; headHtm
   client.setQueryData(getListGalleryQueryKey(), data.gallery);
 
   const appHtml = renderToString(<ServerApp client={client} path={path} />);
-  const headHtml = [headTagsHtml(resolveSeo(path)), jsonLdHtml(path, data)]
+  const heroPreload = path === '/'
+    ? heroPreloadHtml(pickHeroImage(data.menu, data.gallery.filter(i => i.imagePath && !i.isPlaceholder)))
+    : '';
+  const headHtml = [headTagsHtml(resolveSeo(path)), heroPreload, FONT_PRELOADS, jsonLdHtml(path, data)]
     .filter(Boolean)
     .join('\n');
   return { appHtml, headHtml };
@@ -40,5 +49,5 @@ export function render(path: string, data: SiteData): { appHtml: string; headHtm
 
 /** Head tags only — used for pages that stay client-rendered (admin, thank-you…). */
 export function headOnly(path: string): string {
-  return headTagsHtml(resolveSeo(path));
+  return `${headTagsHtml(resolveSeo(path))}\n${FONT_PRELOADS}`;
 }

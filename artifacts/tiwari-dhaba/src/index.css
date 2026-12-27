@@ -1,7 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
+
+/* Self-hosted fonts (SIL Open Font License, see public/fonts/). */
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/dm-sans-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/dm-sans-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 600 700; font-display: swap; src: url('/fonts/fraunces-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 600 700; font-display: swap; src: url('/fonts/fraunces-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* The rupee sign gets its own tiny file so menu prices do not pull the whole latin-ext set. */
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/dm-sans-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 600 700; font-display: swap; src: url('/fonts/fraunces-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -147,6 +155,7 @@ button, a { touch-action: manipulation; }
 .hero-facts svg { color: #e8b65f; }
 .hero-art-wrap { position: relative; width: min(100%, 480px); justify-self: end; aspect-ratio: .78; max-height: 630px; }
 .hero-owner-image, .hero-art { width: 100%; height: 100%; overflow: hidden; border: 1px solid rgba(244, 217, 171, .22); border-radius: 48% 48% 20px 20px; object-fit: cover; }
+.hero-art-wrap picture { display: contents; }
 .hero-owner-image { box-shadow: 0 35px 90px rgba(0, 0, 0, .27); }
 .hero-art {
   position: relative; isolation: isolate; display: grid; place-items: center;
@@ -333,7 +342,9 @@ button, a { touch-action: manipulation; }
 .preloader-track { width: 92px; height: 2px; overflow: hidden; margin-top: 19px; background: rgba(239, 222, 190, .18); }
 .preloader-track span { display: block; width: 48%; height: 100%; background: #e5b45c; animation: preloader-progress .9s ease-in-out infinite alternate; }
 @keyframes preloader-progress { to { transform: translateX(110%); } }
-.magnetic-cursor { position: fixed; z-index: 999; top: -8px; left: -8px; width: 16px; height: 16px; border: 1px solid rgba(255, 242, 218, .9); border-radius: 50%; background: rgba(232, 183, 93, .72); mix-blend-mode: difference; pointer-events: none; }
+.magnetic-cursor { position: fixed; z-index: 999; top: -8px; left: -8px; width: 16px; height: 16px; border: 1px solid rgba(255, 242, 218, .9); border-radius: 50%; background: rgba(232, 183, 93, .72); mix-blend-mode: difference; pointer-events: none; opacity: 0; scale: 1; transition: opacity .18s ease, scale .22s ease; }
+.magnetic-cursor.is-visible { opacity: 1; }
+.magnetic-cursor.is-active { scale: 1.75; }
 .has-custom-cursor, .has-custom-cursor a, .has-custom-cursor button { cursor: none !important; }
 .faq-item summary, .menu-tab, .proof-control { -webkit-tap-highlight-color: transparent; }
 
@@ -450,3 +461,14 @@ button, a { touch-action: manipulation; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .marquee-track { animation: none; }
 }
+
+/* Entry animations (transform and opacity only, so they run on the compositor). */
+@keyframes td-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes td-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes td-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes td-zoom { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.anim-fade { animation: td-fade .2s ease-out both; }
+.anim-rise { animation: td-rise .32s ease-out both; }
+.anim-drop { animation: td-drop .22s ease-out both; }
+.anim-zoom { animation: td-zoom .22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .anim-fade, .anim-rise, .anim-drop, .anim-zoom { animation: none; } }

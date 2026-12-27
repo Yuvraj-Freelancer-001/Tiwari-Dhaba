@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -8,10 +8,8 @@ import { MotionExperience } from '@/components/motion-experience';
 import { SeoHead } from '@/components/seo-head';
 import { BUSINESS_ADDRESS_FULL, BUSINESS_PHONE_DIGITS, GOOGLE_MAPS_URL } from '@/lib/business';
 import LandingPage from '@/pages/landing-page';
-import RatePage from '@/pages/rate-page';
 import PrivacyPolicyPage from '@/pages/privacy-policy-page';
 import ThankYouPage from '@/pages/thank-you-page';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Link, Route, Router as WouterRouter, Switch, useLocation, useRoute } from 'wouter';
 import { ArrowRight, BedDouble, Check, Clock3, Images, Leaf, MapPin, MessageCircle, Menu as MenuIcon, Minus, Phone, Plus, ShieldCheck, ShoppingBag, Star, Waves, X } from 'lucide-react';
 import {
@@ -26,15 +24,17 @@ import {
 import type { Booking, GalleryImage, MenuItem, Order, RoomType } from './_vendor/api-client-react';
 import { uploadDhabaImage } from '@/lib/uploads';
 import { trackEvent } from '@/lib/analytics';
+import { Button, ErrorBlock, Field, LoadingBlock, PageIntro, SelectField, categories, money, gallerySections } from '@/components/kit';
+
+// Pages that are never pre-rendered are split into their own files.
+const RatePage = lazy(() => import('@/pages/rate-page'));
+const AdminPage = lazy(() => import('@/pages/admin-page'));
 
 export const queryClient = new QueryClient();
-const categories = ['Drinks', 'Desserts', 'Thalis', 'Salads', 'Dal & Lentils', 'Breads', 'Raita & Curd', 'Vegetarian Curries', 'Paneer & Main Course', 'Snacks', 'Noodles & Starters', 'Rice & Pulao'];
-const gallerySections = ['Food', 'Rooms', 'Pool', 'Lawn/Events', 'Sitting Area', 'Corridors'];
 type Cart = Record<number, number>;
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => { open: () => void }; } }
 
-function money(amount: number) { return `₹${Number(amount || 0).toLocaleString('en-IN')}`; }
 function WhatsAppButton({ number, message }: { number?: string | null; message: string }) {
   const digits = (number || '').replace(/\D/g, '');
   if (!digits) return <p className="mt-4 text-xs leading-5 text-muted-foreground">Owner WhatsApp is not configured yet. Add the dhaba number to enable direct order messages.</p>;
@@ -43,14 +43,6 @@ function WhatsAppButton({ number, message }: { number?: string | null; message: 
 function Placeholder({ label = 'Photo coming soon', tall = false }: { label?: string; tall?: boolean }) {
   return <div className={`photo-placeholder grain flex ${tall ? 'min-h-[260px]' : 'min-h-[150px]'} items-center justify-center rounded-2xl border border-dashed border-[#b8a88c] p-5 text-center`}><div><Images className="mx-auto mb-2 h-6 w-6 opacity-70" /><p className="text-xs font-semibold uppercase tracking-[.16em]">{label}</p><p className="mt-1 text-[11px] opacity-75">Photo placeholder — awaiting owner supplied image</p></div></div>;
 }
-function LoadingBlock({ rows = 3 }: { rows?: number }) { return <div className="space-y-3" aria-label="Loading"><div className="h-4 w-40 animate-pulse rounded bg-[#e8ddca]" />{Array.from({ length: rows }, (_, i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-[#eee5d6]" />)}</div>; }
-function ErrorBlock({ retry }: { retry: () => void }) { return <div className="rounded-2xl border border-[#ddb9a5] bg-[#fff4ed] p-5 text-sm"><p className="font-semibold">We couldn’t load this just now.</p><p className="mt-1 text-[#765d4a]">Please try again in a moment.</p><button onClick={retry} className="mt-3 rounded-full bg-primary px-4 py-2 text-primary-foreground" data-testid="button-retry">Try again</button></div>; }
-function Button({ children, onClick, variant = 'primary', disabled, type = 'button', className = '', testId }: { children: React.ReactNode; onClick?: () => void; variant?: 'primary' | 'soft' | 'line'; disabled?: boolean; type?: 'button' | 'submit'; className?: string; testId?: string }) {
-  const style = variant === 'primary' ? 'bg-primary text-primary-foreground shadow-sm hover:brightness-95' : variant === 'soft' ? 'bg-secondary text-secondary-foreground hover:brightness-95' : 'border border-border bg-card text-foreground hover:bg-muted';
-  return <button type={type} onClick={onClick} disabled={disabled} data-testid={testId} className={`focus-ring tap-scale inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${style} ${className}`}>{children}</button>;
-}
-function Field({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) { return <label className="block text-sm font-semibold text-foreground">{label}<input {...props} className={`focus-ring mt-1.5 min-h-11 w-full rounded-xl border border-border bg-[#fffdf7] px-3.5 py-2.5 font-normal outline-none placeholder:text-muted-foreground ${props.className || ''}`} /></label>; }
-function SelectField({ label, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { label: string; children: React.ReactNode }) { return <label className="block text-sm font-semibold">{label}<select {...props} className="focus-ring mt-1.5 min-h-11 w-full rounded-xl border border-border bg-[#fffdf7] px-3.5 py-2.5 font-normal">{children}</select></label>; }
 function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const nav = [['Home', '/'], ['Menu', '/menu'], ['Rooms', '/rooms'], ['Gallery', '/gallery'], ['Reviews', '/reviews']] as const;
@@ -94,24 +86,14 @@ function Shell({ children }: { children: React.ReactNode }) {
           data-testid="button-menu-toggle"
         >{open ? <X size={21} /> : <MenuIcon size={21} />}</button>
       </div>
-      <AnimatePresence initial={false}>
-        {open && <motion.nav
-          id="mobile-navigation"
-          className="mobile-navigation"
-          aria-label="Mobile navigation"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.24, ease: 'easeOut' }}
-        >
+      {open && <nav id="mobile-navigation" className="mobile-navigation anim-drop" aria-label="Mobile navigation">
           <div className="mobile-navigation-inner">
             {nav.map(([label, href]) => <Link onClick={() => setOpen(false)} key={href} href={href} className={`mobile-nav-link ${path === href ? 'is-current' : ''}`} data-testid={`link-mobile-${label.toLowerCase()}`}>{label}<ArrowRight size={15} /></Link>)}
             <Link onClick={() => setOpen(false)} href="/rate" className={`mobile-nav-link ${path === '/rate' ? 'is-current' : ''}`} data-testid="link-mobile-rate">Rate your experience<ArrowRight size={15} /></Link>
             <Link onClick={() => setOpen(false)} href="/privacy-policy" className={`mobile-nav-link ${path === '/privacy-policy' ? 'is-current' : ''}`} data-testid="link-mobile-privacy">Privacy policy<ArrowRight size={15} /></Link>
             <Link onClick={() => setOpen(false)} href="/menu" className="button button-primary mobile-order-link" data-testid="link-mobile-order">Order food <ShoppingBag size={16} /></Link>
           </div>
-        </motion.nav>}
-      </AnimatePresence>
+      </nav>}
     </header>
     <main className={`${navigated ? 'page-enter ' : ''}${onHome ? 'home-main' : 'inner-main'}`}>
       {children}
@@ -255,7 +237,6 @@ function MenuPage() {
   {cartCount>0 && !checkout && <button onClick={()=>cartRef.current?.scrollIntoView({behavior:'smooth',block:'start'})} className="tap-scale fixed inset-x-4 bottom-4 z-30 flex items-center justify-between rounded-full bg-[#593a2a] px-5 py-3.5 text-[#fff4e2] shadow-[0_10px_30px_rgba(40,26,20,.35)] lg:hidden" data-testid="button-floating-cart"><span className="flex items-center gap-2 font-bold"><ShoppingBag size={18}/> View cart <span className="rounded-full bg-[#fff4e2] px-2 py-0.5 text-xs font-bold text-[#593a2a]">{cartCount}</span></span><span className="font-bold">{hasUnconfirmedPrice?'See total':money(total)}</span></button>}
   </div>;
 }
-function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) { return <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[.17em] text-primary">{eyebrow}</p><h1 className="serif mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1><p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{text}</p></div>; }
 function EmptyState({ title, text }: { title: string; text: string }) { return <div className="rounded-[1.6rem] border border-dashed border-[#cdbc9e] bg-[#faf4e7] p-9 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#eee3cf] text-[#80664a]"><Leaf size={21}/></div><h3 className="serif mt-4 text-2xl font-bold">{title}</h3><p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{text}</p></div>; }
 function RoomsPage() {
   const roomsQuery=useListRooms();
@@ -311,39 +292,31 @@ function GalleryLightbox({item,onClose}:{item:GalleryImage;onClose:()=>void}){
     document.addEventListener('keydown',onKey);
     return ()=>document.removeEventListener('keydown',onKey);
   },[onClose]);
-  return <motion.div
-    className="gallery-lightbox"
+  return <div
+    className="gallery-lightbox anim-fade"
     role="dialog"
     aria-modal="true"
     aria-label={item.caption||item.section}
     onClick={onClose}
-    initial={{opacity:0}}
-    animate={{opacity:1}}
-    exit={{opacity:0}}
-    transition={{duration:.2}}
   >
-    <motion.button
+    <button
       type="button"
       className="gallery-lightbox-close tap-scale"
       onClick={onClose}
       aria-label="Close photo"
       data-testid="button-lightbox-close"
-    ><X size={22}/></motion.button>
-    <motion.img
+    ><X size={22}/></button>
+    <img
       src={item.imagePath||''}
       alt={`${item.caption} at Tiwari Dhaba, Kanpur`}
-      className="gallery-lightbox-image"
+      className="gallery-lightbox-image anim-zoom"
       onClick={e=>e.stopPropagation()}
-      initial={{scale:.92,opacity:0}}
-      animate={{scale:1,opacity:1}}
-      exit={{scale:.92,opacity:0}}
-      transition={{duration:.22,ease:'easeOut'}}
     />
     {(item.caption||item.section)&&<p className="gallery-lightbox-caption" onClick={e=>e.stopPropagation()}>{item.caption||item.section}</p>}
-  </motion.div>;
+  </div>;
 }
 function GalleryPage(){const q=useListGallery();const images=q.data||[];const [openImage,setOpenImage]=useState<GalleryImage|null>(null);return <><PageIntro eyebrow="A look around" title="Dhaba, room & event lawn gallery — Kanpur" text="Photos from the food, rooms and spaces at Tiwari Dhaba will be added by the owner. For now, every image slot is clearly marked."/><div className="space-y-10">{gallerySections.filter(section=>section!=='Pool').map((section,idx)=>{const cards=images.filter(i=>i.section.toLowerCase()===section.toLowerCase()&&i.imagePath&&!i.isPlaceholder);return <section key={section}><div className="mb-4 flex items-end justify-between"><h2 className="serif text-2xl font-bold sm:text-3xl">{section}</h2><span className="text-xs font-semibold text-muted-foreground">{cards.length||'—'} {cards.length===1?'photo':'photos'}</span></div>{q.isLoading?<LoadingBlock rows={1}/>:q.isError?<ErrorBlock retry={()=>q.refetch()}/>:<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{cards.length?cards.map(card=><GalleryCard key={card.id} item={card} onOpen={setOpenImage}/>):[0,1].map(n=><Placeholder key={n} tall label={`${section} photo placeholder`}/>)}</div>}</section>})}</div>
-  <AnimatePresence>{openImage&&<GalleryLightbox item={openImage} onClose={()=>setOpenImage(null)}/>}</AnimatePresence>
+  {openImage&&<GalleryLightbox item={openImage} onClose={()=>setOpenImage(null)}/>}
   </>}
 function GalleryCard({item,onOpen}:{item:GalleryImage;onOpen:(item:GalleryImage)=>void}){
   const hasRealPhoto=item.imagePath&&!item.isPlaceholder;
@@ -363,46 +336,9 @@ function ReviewsPage(){const b=useGetBusiness();
   const rating = Number(b.data?.rating) || 3.8;
   const reviewCount = b.data?.reviewCount || '513+ Google reviews';
   return <div className="mx-auto max-w-4xl"><PageIntro eyebrow="Guest feedback" title="Google reviews & rating — Tiwari Dhaba, Kanpur" text="Real, verified feedback from Google — nothing on this page is invented."/><div className="grid gap-5 sm:grid-cols-[.85fr_1.15fr]"><div className="rounded-[1.7rem] bg-[#593a2a] p-7 text-[#fff4e2] sm:p-9"><p className="text-xs font-bold uppercase tracking-[.16em] text-[#e0bd7c]">Google Business Profile</p><div className="mt-4 flex items-center gap-3"><span className="serif text-5xl font-bold">{rating}</span><div><div className="flex gap-0.5 text-[#e5b45c]">{Array.from({length:5}).map((_,i)=><Star key={i} size={16} fill={i<Math.round(rating)?'currentColor':'none'}/>)}</div><p className="mt-1 text-xs text-[#e1d1bb]">{reviewCount}</p></div></div><p className="mt-4 text-sm leading-6 text-[#e1d1bb]">Open Google to check the current rating, recent customer comments, directions and business information.</p><a className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-[#e5b45c] px-5 font-bold text-[#2a1a11] no-underline" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">Open Google listing ↗</a><Link href="/rate" className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full border border-[#e5b45c] px-5 font-bold text-[#fff4e2] no-underline">Rate your experience</Link></div><div className="flex flex-col justify-center rounded-[1.7rem] border border-dashed border-[#cdbc9e] bg-[#faf4e7] p-7 sm:p-9"><div className="grid h-12 w-12 place-items-center rounded-full bg-[#eee3cf] text-[#80664a]"><Star size={21}/></div><h2 className="serif mt-4 text-2xl font-bold">Authentic feedback only</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Customer comments will appear here only when the owner provides genuine review text or a verified integration is configured. This avoids publishing invented testimonials.</p><p className="mt-4 text-xs text-muted-foreground">Business: {b.data?.name || 'Tiwari Dhaba'} · {b.data?.location || BUSINESS_ADDRESS_FULL}</p></div></div></div>}
-function AdminPage(){const [session] = useLocation();const auth=useGetAdminSession({query:{queryKey:getGetAdminSessionQueryKey()}});const login=useAdminLogin();const logout=useAdminLogout();const qc=useQueryClient();const [tab,setTab]=useState('Overview');const dash=useGetAdminDashboard({query:{enabled:!!auth.data?.authenticated,queryKey:getGetAdminDashboardQueryKey()}});const orders=useListOrders({query:{enabled:!!auth.data?.authenticated,queryKey:getListOrdersQueryKey()}});const bookings=useListBookings({query:{enabled:!!auth.data?.authenticated,queryKey:getListBookingsQueryKey()}});const menu=useListMenu({query:{enabled:!!auth.data?.authenticated,queryKey:getListMenuQueryKey()}});const rooms=useListRooms({query:{enabled:!!auth.data?.authenticated,queryKey:getListRoomsQueryKey()}});const gallery=useListGallery({query:{enabled:!!auth.data?.authenticated,queryKey:getListGalleryQueryKey()}});
-  const doLogout=async()=>{await logout.mutateAsync();await qc.invalidateQueries({queryKey:getGetAdminSessionQueryKey()});};
-  if(auth.isLoading)return <div className="mx-auto max-w-3xl"><PageIntro eyebrow="Owner desk" title="Admin" text="Loading secure owner session…"/><LoadingBlock rows={2}/></div>;
-  if(auth.isError)return <div className="mx-auto max-w-xl"><PageIntro eyebrow="Owner desk" title="Admin access" text="Couldn’t confirm the admin session."/><ErrorBlock retry={()=>auth.refetch()}/></div>;
-  if(!auth.data?.authenticated)return <div className="mx-auto grid max-w-4xl overflow-hidden rounded-[2rem] border border-[#d9c8ac] bg-card shadow-[var(--shadow-warm)] md:grid-cols-[.9fr_1.1fr]"><div className="bg-[#593a2a] p-7 text-[#fff4e2] sm:p-10"><ShieldCheck size={25} className="text-[#e3bd78]"/><p className="mt-5 text-xs font-bold uppercase tracking-[.17em] text-[#e3bd78]">Owner access</p><h1 className="serif mt-2 text-4xl font-bold">The counter,<br/>from here.</h1><p className="mt-4 text-sm leading-6 text-[#e1d1bb]">Manage incoming orders, booking requests, menu details, rooms and gallery placeholders.</p></div><form className="space-y-4 p-6 sm:p-10" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await login.mutateAsync({data:{email:String(f.get('email')),password:String(f.get('password'))}});await qc.invalidateQueries({queryKey:getGetAdminSessionQueryKey()});}catch{/* Error shown. */}}}><p className="text-xs font-bold uppercase tracking-[.15em] text-primary">Sign in</p><Field name="email" type="email" label="Email" required placeholder="Owner email" data-testid="input-admin-email"/><Field name="password" type="password" label="Password" required placeholder="Admin password" data-testid="input-admin-password"/>{login.isError&&<p role="alert" className="text-sm font-semibold text-destructive">Sign in failed. Check your details and try again.</p>}{auth.data?.configured===false&&<p className="rounded-xl bg-[#f4ead8] p-3 text-xs leading-5 text-[#745d43]">Admin credentials are not configured on the server yet.</p>}<Button type="submit" className="w-full" disabled={login.isPending} testId="button-admin-login">{login.isPending?'Signing in…':'Sign in to dashboard'}</Button><p className="text-xs leading-5 text-muted-foreground">Owner-only area. Credentials are checked by the app server.</p></form></div>;
-  return <div><div className="flex flex-wrap items-start justify-between gap-4"><PageIntro eyebrow="Owner desk" title="Good day." text="Your live service overview and the tools to keep things moving."/><Button variant="line" onClick={doLogout} disabled={logout.isPending} testId="button-admin-logout">Sign out</Button></div><div className="mb-6 flex gap-2 overflow-x-auto pb-2">{['Overview','Orders','Bookings','Menu','Rooms','Gallery'].map(t=><button key={t} onClick={()=>setTab(t)} className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold ${tab===t?'bg-[#593a2a] text-[#fff4e2]':'border border-border bg-card text-[#654d38]'}`} data-testid={`tab-admin-${t.toLowerCase()}`}>{t}</button>)}</div>
-  {tab==='Overview'&&<div className="space-y-6">{dash.isLoading?<LoadingBlock rows={3}/>:dash.isError?<ErrorBlock retry={()=>dash.refetch()}/>:<><div className="grid gap-3 sm:grid-cols-3">{[['Open orders',dash.data?.openOrders??0],['Pending bookings',dash.data?.pendingBookings??0],["Today's orders",dash.data?.todayOrders??0]].map(([label,val])=><div key={label} className="rounded-2xl border border-[#ddceb7] bg-card p-5"><p className="text-sm font-semibold text-muted-foreground">{label}</p><p className="serif mt-2 text-4xl font-bold text-primary">{val}</p></div>)}</div><div className="grid gap-5 lg:grid-cols-2"><div className="rounded-2xl border border-border bg-card p-5"><h2 className="serif text-2xl font-bold">Recent orders</h2><OrderList orders={dash.data?.recentOrders||[]} refresh={()=>qc.invalidateQueries({queryKey:getListOrdersQueryKey()})}/></div><div className="rounded-2xl border border-border bg-card p-5"><h2 className="serif text-2xl font-bold">Recent bookings</h2><BookingList bookings={dash.data?.recentBookings||[]} refresh={()=>qc.invalidateQueries({queryKey:getListBookingsQueryKey()})}/></div></div></>}</div>}
-  {tab==='Orders'&&<AdminOrders query={orders} refresh={()=>qc.invalidateQueries({queryKey:getListOrdersQueryKey()})}/>}
-  {tab==='Bookings'&&<AdminBookings query={bookings} refresh={()=>qc.invalidateQueries({queryKey:getListBookingsQueryKey()})}/>}
-  {tab==='Menu'&&<AdminMenu query={menu} refresh={()=>qc.invalidateQueries({queryKey:getListMenuQueryKey()})}/>}
-  {tab==='Rooms'&&<AdminRooms query={rooms} refresh={()=>qc.invalidateQueries({queryKey:getListRoomsQueryKey()})}/>}
-  {tab==='Gallery'&&<AdminGallery query={gallery} refresh={()=>qc.invalidateQueries({queryKey:getListGalleryQueryKey()})}/>}
-  </div>;
-}
-function OrderList({orders,refresh}:{orders:Order[];refresh:()=>void}) {
-  const update=useUpdateOrder();
-  return <div className="mt-4 space-y-3">{!orders.length?<p className="rounded-xl bg-muted p-4 text-sm text-muted-foreground">No orders to show.</p>:orders.map(order=>{const hasPlaceholder=order.items.some(item=>item.priceIsPlaceholder);return <div key={order.id} className="rounded-xl border border-border p-4" data-testid={`order-row-${order.id}`}><div className="flex flex-wrap justify-between gap-2"><strong>{order.reference} · {order.customerName}</strong><span className="rounded-full bg-[#f2e7d4] px-2.5 py-1 text-xs font-bold">{order.status}</span></div><p className="mt-1 text-xs text-muted-foreground">{order.items.map(item=>`${item.quantity} × ${item.name}`).join(', ')} · {hasPlaceholder?'Price to confirm':money(order.total)} · {order.fulfillment}</p><p className="mt-1 text-xs">Payment: {order.paymentStatus} · {order.paymentMethod}</p><div className="mt-3 flex flex-wrap gap-2">{(['Received','Preparing','Ready','Completed'] as const).filter(status=>status!==order.status).map(status=><button key={status} onClick={async()=>{await update.mutateAsync({id:order.id,data:{status}});refresh();}} className="rounded-full border border-border px-3 py-1.5 text-xs font-bold hover:bg-muted" data-testid={`order-status-${order.id}-${status.toLowerCase()}`}>Mark {status}</button>)}</div></div>})}</div>;
-}
-function BookingList({bookings,refresh}:{bookings:Booking[];refresh:()=>void}) {
-  const update=useUpdateBooking();
-  return <div className="mt-4 space-y-3">{!bookings.length?<p className="rounded-xl bg-muted p-4 text-sm text-muted-foreground">No booking requests to show.</p>:bookings.map(booking=><div key={booking.id} className="rounded-xl border border-border p-4" data-testid={`booking-row-${booking.id}`}><div className="flex flex-wrap justify-between gap-2"><strong>{booking.reference} · {booking.customerName}</strong><span className="rounded-full bg-[#f2e7d4] px-2.5 py-1 text-xs font-bold">{booking.status}</span></div><p className="mt-1 text-xs text-muted-foreground">{booking.roomTypeName} · {booking.checkIn} – {booking.checkOut} · {booking.guests} guests · {booking.priceIsPlaceholder?'Price to confirm':`${money(booking.total)} total · ${money(booking.paymentAmount)} due now`}</p><p className="mt-1 text-xs">Payment: {booking.paymentStatus} · {booking.paymentMethod}</p><div className="mt-3 flex gap-2">{(['Confirmed','Rejected'] as const).filter(status=>status!==booking.status).map(status=><button key={status} onClick={async()=>{await update.mutateAsync({id:booking.id,data:{status}});refresh();}} className={`rounded-full px-3 py-1.5 text-xs font-bold ${status==='Confirmed'?'bg-[#e4ead7] text-[#536b39]':'bg-[#f7e5db] text-[#87452f]'}`} data-testid={`booking-${status.toLowerCase()}-${booking.id}`}>{status==='Confirmed'?'Confirm booking':'Reject'}</button>)}</div></div>)}</div>;
-}
-function AdminOrders({query,refresh}:{query:any;refresh:()=>void}){return query.isLoading?<LoadingBlock/>:query.isError?<ErrorBlock retry={()=>query.refetch()}/>:<OrderList orders={query.data||[]} refresh={refresh}/>;}
-function AdminBookings({query,refresh}:{query:any;refresh:()=>void}){return query.isLoading?<LoadingBlock/>:query.isError?<ErrorBlock retry={()=>query.refetch()}/>:<BookingList bookings={query.data||[]} refresh={refresh}/>;}
-function AdminMenu({query,refresh}:{query:any;refresh:()=>void}) {
-  const create=useCreateMenuItem(); const update=useUpdateMenuItem(); const remove=useDeleteMenuItem(); const [edit,setEdit]=useState<MenuItem|null>(null);
-  return <section><div className="mb-4 flex items-center justify-between"><h2 className="serif text-2xl font-bold">Menu management</h2><Button onClick={()=>setEdit({id:0,name:'',category:'Breakfast',description:'',price:100,priceIsPlaceholder:true,available:true,imagePath:null})}>Add item</Button></div>{query.isLoading?<LoadingBlock/>:query.isError?<ErrorBlock retry={()=>query.refetch()}/>:<div className="space-y-3">{(query.data||[]).map((item:MenuItem)=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"><div><strong>{item.name}</strong><p className="text-xs text-muted-foreground">{item.category} · {item.priceIsPlaceholder?'Price placeholder':money(item.price)} · {item.available?'Available':'Unavailable'}</p></div><div className="flex gap-2"><Button variant="line" onClick={()=>setEdit(item)}>Edit</Button><Button variant="line" onClick={async()=>{if(window.confirm(`Remove ${item.name} from the menu?`)){await remove.mutateAsync({id:item.id});refresh();}}}>Remove</Button></div></div>)}</div>}{edit&&<AdminModal title={edit.id?'Edit menu item':'Add menu item'} close={()=>setEdit(null)} submit={async form=>{const data={name:String(form.get('name')),category:String(form.get('category')),description:String(form.get('description')),price:Number(form.get('price')||100),priceIsPlaceholder:form.get('placeholder')==='on',available:form.get('available')==='on',imagePath:String(form.get('imagePath')||'')||null};if(edit.id)await update.mutateAsync({id:edit.id,data});else await create.mutateAsync({data});refresh();setEdit(null);}}><Field label="Name" name="name" defaultValue={edit.name} required/><SelectField label="Category" name="category" defaultValue={edit.category}>{categories.map(category=><option key={category} value={category}>{category}</option>)}</SelectField><Field label="Description" name="description" defaultValue={edit.description}/><Field label="Price (₹)" name="price" type="number" min="1" max="200" defaultValue={edit.price}/><Field label="Photo path (leave blank to remove the photo)" name="imagePath" defaultValue={edit.imagePath||''} placeholder="Or upload a photo below"/><label className="flex gap-2 text-sm"><input type="checkbox" name="placeholder" defaultChecked={edit.priceIsPlaceholder}/> Price is a placeholder</label><label className="flex gap-2 text-sm"><input type="checkbox" name="available" defaultChecked={edit.available}/> Available</label></AdminModal>}</section>;
-}
-function AdminRooms({query,refresh}:{query:any;refresh:()=>void}){const create=useCreateRoomType();const update=useUpdateRoomType();const [edit,setEdit]=useState<RoomType|null>(null);return <section><div className="mb-4 flex justify-between"><h2 className="serif text-2xl font-bold">Room management</h2><Button onClick={()=>setEdit({id:0,name:'',description:'',pricePerNight:0,priceIsPlaceholder:true,imagePath:null,blockedDates:[]})}>Add room type</Button></div>{query.isLoading?<LoadingBlock/>:query.isError?<ErrorBlock retry={()=>query.refetch()}/>:<div className="space-y-3">{(query.data||[]).map((r:RoomType)=><div key={r.id} className="flex justify-between rounded-xl border border-border bg-card p-4"><div><strong>{r.name}</strong><p className="text-xs text-muted-foreground">{r.priceIsPlaceholder?'Price placeholder':money(r.pricePerNight)+' / night'} · {r.blockedDates.length} blocked dates</p></div><Button variant="line" onClick={()=>setEdit(r)}>Edit</Button></div>)}</div>}{edit&&<AdminModal title={edit.id?'Edit room type':'Add room type'} close={()=>setEdit(null)} submit={async f=>{const data={name:String(f.get('name')),description:String(f.get('description')),pricePerNight:Number(f.get('price')||0),priceIsPlaceholder:f.get('placeholder')==='on',imagePath:String(f.get('imagePath')||'')||null,blockedDates:String(f.get('blockedDates')||'').split(',').map(s=>s.trim()).filter(Boolean)};if(edit.id)await update.mutateAsync({id:edit.id,data});else await create.mutateAsync({data});refresh();setEdit(null);}}><Field label="Room type" name="name" defaultValue={edit.name} required/><Field label="Description" name="description" defaultValue={edit.description}/><Field label="Price per night (₹)" name="price" type="number" min="0" defaultValue={edit.pricePerNight}/><Field label="Image URL / path" name="imagePath" defaultValue={edit.imagePath||''}/><Field label="Blocked dates (comma separated)" name="blockedDates" defaultValue={edit.blockedDates.join(', ')}/><label className="flex gap-2 text-sm"><input type="checkbox" name="placeholder" defaultChecked={edit.priceIsPlaceholder}/> Price is a placeholder</label></AdminModal>}</section>}
-function AdminGallery({query,refresh}:{query:any;refresh:()=>void}) {
-  const create=useCreateGalleryImage(); const update=useUpdateGalleryImage(); const [edit,setEdit]=useState<GalleryImage|null>(null);
-  return <section><div className="mb-4 flex justify-between"><h2 className="serif text-2xl font-bold">Gallery management</h2><Button onClick={()=>setEdit({id:0,section:'Food',caption:'',imagePath:null,isPlaceholder:true})}>Add photo slot</Button></div><p className="mb-4 text-sm text-muted-foreground">Upload real owner-provided photos. Clear a photo path and save to restore that section’s labeled placeholder.</p>{query.isLoading?<LoadingBlock/>:query.isError?<ErrorBlock retry={()=>query.refetch()}/>:<div className="space-y-3">{(query.data||[]).map((image:GalleryImage)=><div key={image.id} className="flex items-center justify-between rounded-xl border border-border bg-card p-4"><div><strong>{image.section}</strong><p className="text-xs text-muted-foreground">{image.caption} · {image.isPlaceholder?'Placeholder':'Image set'}</p></div><Button variant="line" onClick={()=>setEdit(image)}>Edit</Button></div>)}</div>}{edit&&<AdminModal title={edit.id?'Edit gallery image':'Add gallery slot'} close={()=>setEdit(null)} submit={async form=>{const data={section:String(form.get('section')),caption:String(form.get('caption')),imagePath:String(form.get('imagePath')||'')||null};if(edit.id)await update.mutateAsync({id:edit.id,data});else await create.mutateAsync({data});refresh();setEdit(null);}}><SelectField label="Section" name="section" defaultValue={edit.section}>{gallerySections.map(section=><option key={section} value={section}>{section}</option>)}</SelectField><Field label="Caption" name="caption" defaultValue={edit.caption}/><Field label="Photo path (leave blank to remove the photo)" name="imagePath" defaultValue={edit.imagePath||''} placeholder="Or upload a photo below"/></AdminModal>}</section>;
-}
-function AdminModal({title,close,submit,children}:{title:string;close:()=>void;submit:(f:FormData)=>Promise<void>;children:React.ReactNode}) {
-  const [busy,setBusy]=useState(false); const [error,setError]=useState('');
-  return <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#302016]/55 p-0 sm:items-center sm:p-5"><form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const formData=new FormData(e.currentTarget);const selected=formData.get('imageFile');if(selected instanceof File&&selected.size>0)formData.set('imagePath',await uploadDhabaImage(selected));await submit(formData);}catch(reason){setError(reason instanceof Error?reason.message:'Could not save these changes.');}finally{setBusy(false);}}} className="max-h-[92dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-[1.6rem] border border-border bg-background p-5 shadow-2xl sm:rounded-[1.6rem] sm:p-7"><div className="flex items-center justify-between"><h2 className="serif text-2xl font-bold">{title}</h2><button type="button" onClick={close} className="grid h-10 w-10 place-items-center rounded-full border border-border" aria-label="Close"><X/></button></div>{children}<Field label="Upload a real photo (JPEG, PNG or WebP; up to 8 MB)" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"/>{error&&<p role="alert" className="rounded-xl bg-[#f7e5db] p-3 text-sm text-[#87452f]">{error}</p>}<div className="flex gap-3 pt-2"><Button type="submit" disabled={busy} className="flex-1">{busy?'Uploading / saving…':'Save changes'}</Button><Button variant="line" onClick={close}>Cancel</Button></div></form></div>;
-}
 function ConfirmationPage({kind}:{kind:'order'|'booking'}){const [loc]=useLocation();const params=new URLSearchParams(loc.split('?')[1]||'');const ref=params.get('reference');return <div className="mx-auto max-w-2xl rounded-[2rem] border border-[#d9c9ae] bg-card p-8 text-center sm:p-12"><div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#e5eadb] text-[#5c7641]"><Check/></div><p className="mt-5 text-xs font-bold uppercase tracking-[.16em] text-primary">{kind==='order'?'Order update':'Booking update'}</p><h1 className="serif mt-2 text-4xl font-bold">{kind==='order'?'Your order is in.':'Your stay request is in.'}</h1><p className="mt-3 text-muted-foreground">Reference: <strong className="text-foreground">{ref||'See the confirmation shown after submission'}</strong></p><p className="mt-3 text-xs leading-5 text-muted-foreground">Payment is considered verified only after the app server confirms it. Counter payment remains available.</p><Link href={kind==='order'?'/menu':'/rooms'} className="mt-6 inline-flex rounded-full bg-primary px-5 py-3 font-bold text-primary-foreground no-underline">Back to {kind==='order'?'menu':'rooms'}</Link></div>}
 function NotFound(){return <div className="standalone-message" data-testid="page-not-found"><span className="eyebrow">Page not found</span><h1 className="serif">This road<br/><em>doesn’t go anywhere.</em></h1><p className="standalone-copy">That page may have moved. Let’s get you back to Tiwari Dhaba.</p><Link href="/" className="button button-primary magnetic" data-testid="link-not-found-home" data-magnetic>Back to home <ArrowRight size={17}/></Link></div>}
-function Router(){const [path]=useLocation();return <MotionExperience><ErrorBoundary resetKey={path}><Shell><Switch><Route path="/" component={HomePage}/><Route path="/menu" component={MenuPage}/><Route path="/rooms" component={RoomsPage}/><Route path="/gallery" component={GalleryPage}/><Route path="/reviews" component={ReviewsPage}/><Route path="/rate" component={RatePage}/><Route path="/admin" component={AdminPage}/><Route path="/thank-you" component={ThankYouPage}/><Route path="/privacy-policy" component={PrivacyPolicyPage}/><Route path="/404" component={NotFound}/><Route path="/order-confirmation">{()=> <ConfirmationPage kind="order"/>}</Route><Route path="/booking-confirmation">{()=> <ConfirmationPage kind="booking"/>}</Route><Route component={NotFound}/></Switch></Shell></ErrorBoundary></MotionExperience>}
+function Router(){const [path]=useLocation();return <MotionExperience><ErrorBoundary resetKey={path}><Shell><Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}><Switch><Route path="/" component={HomePage}/><Route path="/menu" component={MenuPage}/><Route path="/rooms" component={RoomsPage}/><Route path="/gallery" component={GalleryPage}/><Route path="/reviews" component={ReviewsPage}/><Route path="/rate" component={RatePage}/><Route path="/admin" component={AdminPage}/><Route path="/thank-you" component={ThankYouPage}/><Route path="/privacy-policy" component={PrivacyPolicyPage}/><Route path="/404" component={NotFound}/><Route path="/order-confirmation">{()=> <ConfirmationPage kind="order"/>}</Route><Route path="/booking-confirmation">{()=> <ConfirmationPage kind="booking"/>}</Route><Route component={NotFound}/></Switch></Suspense></Shell></ErrorBoundary></MotionExperience>}
 function App(){return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/,'')}><Router/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>}
 
 // Used only by the build-time prerender (src/entry-server.tsx). Same tree as

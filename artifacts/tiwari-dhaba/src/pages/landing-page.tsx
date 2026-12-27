@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BedDouble, Clock3, Images, Leaf, MapPin,
   Star,
@@ -9,6 +8,7 @@ import { useGetBusiness, useListGallery, useListMenu, useListRooms } from '../_v
 import type { GalleryImage, MenuItem } from '../_vendor/api-client-react';
 import { BUSINESS_ADDRESS_FULL, GOOGLE_MAPS_URL } from '../lib/business';
 import { buildFaq } from '../lib/faq';
+import { HERO_HEIGHT, HERO_SIZES, HERO_WIDTH, heroSrcSet, isDefaultHero, pickHeroImage } from '../lib/hero';
 
 const proofSlides = [
   { label: 'Google rating', value: 'rating' },
@@ -99,9 +99,7 @@ export default function LandingPage() {
   const galleryItems = (galleryQuery.data || []).filter(item => item.imagePath && !item.isPlaceholder);
   const rating = business.data?.rating ?? 0;
   const reviewCount = business.data?.reviewCount ?? 'Google listing not connected';
-  const heroImage = menuItems.find(item => item.available && item.imagePath)?.imagePath
-    || galleryItems.find(item => item.imagePath)?.imagePath
-    || '/tiwari-dhaba-feast.webp';
+  const heroImage = pickHeroImage(menuItems, galleryItems);
   const faqItems = buildFaq(roomsQuery.data || []);
   // Build the tab list from whatever categories the owner's actual menu
   // items use, instead of a fixed guess — a fixed list silently shows
@@ -164,16 +162,37 @@ export default function LandingPage() {
 
           <div className="hero-art-wrap" data-hero-art>
             {heroImage ? (
-              <img
-                src={heroImage}
-                alt="Illustrative Indian vegetarian feast with paneer curry, dal, rice, naan and lassi for Tiwari Dhaba’s menu"
-                width={920}
-                height={1120}
-                loading="eager"
-                fetchPriority="high"
-                data-hero-asset
-                className="hero-owner-image"
-              />
+              isDefaultHero(heroImage) ? (
+                <picture>
+                  <source type="image/avif" srcSet={heroSrcSet('avif')} sizes={HERO_SIZES} />
+                  <source type="image/webp" srcSet={heroSrcSet('webp')} sizes={HERO_SIZES} />
+                  <img
+                    src="/tiwari-dhaba-feast-540.webp"
+                    srcSet={heroSrcSet('webp')}
+                    sizes={HERO_SIZES}
+                    alt="Illustrative Indian vegetarian feast with paneer curry, dal, rice, naan and lassi for Tiwari Dhaba’s menu"
+                    width={HERO_WIDTH}
+                    height={HERO_HEIGHT}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    data-hero-asset
+                    className="hero-owner-image"
+                  />
+                </picture>
+              ) : (
+                <img
+                  src={heroImage}
+                  alt="Photo of Tiwari Dhaba, Kanpur"
+                  width={HERO_WIDTH}
+                  height={HERO_HEIGHT}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  data-hero-asset
+                  className="hero-owner-image"
+                />
+              )
             ) : (
               <div className="hero-art" aria-label="Abstract decorative artwork; not a photograph of the dhaba">
                 <div className="hero-art-orbit orbit-one" />
@@ -259,22 +278,13 @@ export default function LandingPage() {
               <button onClick={() => void menuQuery.refetch()} className="text-link">Try again <ArrowRight size={15} /></button>
             </div>
           ) : spotlightItems.length ? (
-            <motion.div layout className="menu-card-grid">
-              <AnimatePresence mode="popLayout">
-                {spotlightItems.map(item => (
-                  <motion.div
-                    key={item.id}
-                    layout
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 12 }}
-                    transition={{ duration: 0.32, ease: 'easeOut' }}
-                  >
-                    <MenuSpotlightCard item={item} />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
+            <div className="menu-card-grid">
+              {spotlightItems.map(item => (
+                <div key={item.id} className="anim-rise">
+                  <MenuSpotlightCard item={item} />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="menu-inline-state">
               <p>Menu items will appear here when the owner publishes the current menu.</p>
@@ -356,21 +366,10 @@ export default function LandingPage() {
           onBlurCapture={() => setProofPaused(false)}
         >
           <div className="proof-card-label"><span className="proof-dot" /> GOOGLE LISTING</div>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={proofIndex}
-              className="proof-card-content"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.34 }}
-              aria-live="polite"
-              data-testid="text-proof-stat"
-            >
-              <span className="proof-card-overline">{proofSlides[proofIndex].label}</span>
-              <strong className="serif">{proofValue}</strong>
-            </motion.div>
-          </AnimatePresence>
+          <div key={proofIndex} className="proof-card-content anim-rise" aria-live="polite" data-testid="text-proof-stat">
+            <span className="proof-card-overline">{proofSlides[proofIndex].label}</span>
+            <strong className="serif">{proofValue}</strong>
+          </div>
           <div className="proof-controls" aria-label="Google listing facts">
             {proofSlides.map((slide, index) => (
               <button
