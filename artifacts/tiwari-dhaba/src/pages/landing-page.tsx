@@ -422,7 +422,7 @@ export default function LandingPage() {
             <div><Clock3 size={17} /><span><strong>Open 24 hours</strong><small>Every day</small></span></div>
             <div><Leaf size={17} /><span><strong>Pure vegetarian</strong><small>{priceText}</small></span></div>
           </div>
-          <p className="fine-print">Parking details have not been confirmed.</p>
+          <p className="fine-print">Open parking for around 20–25 cars, with room for trucks and buses too.</p>
           <MapsSearchLink />
           <Link href="/contact" className="text-link" data-testid="link-visit-contact">Contact page and map <ArrowRight size={15} /></Link>
         </div>

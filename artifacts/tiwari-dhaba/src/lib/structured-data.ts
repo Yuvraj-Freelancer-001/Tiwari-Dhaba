@@ -10,7 +10,7 @@ import {
   BUSINESS_ADDRESS,
   BUSINESS_NAME,
   BUSINESS_PHONE_E164,
-  GOOGLE_MAPS_URL,
+  GOOGLE_MAPS_URL, INSTAGRAM_URL,
 } from './business';
 import { buildFaq } from './faq';
 import { PAGES } from './seo-data';
@@ -58,6 +58,7 @@ function businessNode(data: SiteData) {
     hasMenu: { '@id': MENU_ID },
     amenityFeature: [
       { '@type': 'LocationFeatureSpecification', name: 'Air-conditioned rooms', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Open parking for cars, trucks and buses', value: true },
     ],
     containsPlace: data.rooms.map(room => ({
       '@type': 'HotelRoom',
@@ -68,7 +69,7 @@ function businessNode(data: SiteData) {
           : `${room.description} ₹${room.pricePerNight.toLocaleString('en-IN')} per night.`,
       url: absoluteUrl('/rooms'),
     })),
-    sameAs: [GOOGLE_MAPS_URL],
+    sameAs: [GOOGLE_MAPS_URL, INSTAGRAM_URL],
   };
 }
 

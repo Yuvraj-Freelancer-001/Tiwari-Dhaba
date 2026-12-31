@@ -12,6 +12,7 @@ import {
   BUSINESS_PHONE_DIGITS,
   BUSINESS_PHONE_DISPLAY,
   GOOGLE_MAPS_URL,
+  INSTAGRAM_URL,
 } from '../lib/business';
 
 const LAWN_MESSAGE =
@@ -129,6 +130,12 @@ export function ContactPage() {
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />
+      </div>
+
+      <div className="mt-8 rounded-[1.5rem] border border-border bg-card p-6">
+        <h2 className="serif text-2xl font-bold">Parking and photos</h2>
+        <p className="mt-3 text-sm leading-6">Open parking for around 20–25 cars, with room for trucks and buses too.</p>
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-4 inline-flex`}>Photos and videos on Instagram <ArrowRight size={15} /></a>
       </div>
 
       <RelatedLinks links={[['Order from the menu', '/menu'], ['Book a room', '/rooms'], ['Event lawn', '/event-lawn'], ['Google reviews', '/reviews']]} />

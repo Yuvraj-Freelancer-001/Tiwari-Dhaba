@@ -1,4 +1,5 @@
 // Single source of truth for Tiwari Dhaba's real-world business details.
+export const INSTAGRAM_URL = 'https://www.instagram.com/tiwaridhaba_/';
 // Update these values here when the owner confirms a change — every page
 // that mentions the address, directions link, or review link reads from
 // this file instead of hardcoding its own copy.

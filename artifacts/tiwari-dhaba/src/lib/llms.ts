@@ -22,6 +22,8 @@ export function llmsTxt(data: SiteData): string {
     `- Phone and WhatsApp: ${BUSINESS_PHONE_DISPLAY}`,
     '- Hours: 24 hours, Monday to Sunday',
     `- Google Maps: ${GOOGLE_MAPS_URL}`,
+    '- Parking: open parking for around 20–25 cars; trucks and buses can also park',
+    '- Instagram: https://www.instagram.com/tiwaridhaba_/',
     '- Swimming pool: under construction, not open yet',
     '',
     '## Menu',

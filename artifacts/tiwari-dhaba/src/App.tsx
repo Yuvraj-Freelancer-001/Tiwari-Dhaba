@@ -7,7 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { MotionExperience } from '@/components/motion-experience';
 import { SeoHead } from '@/components/seo-head';
 import { ContactPage, EventLawnPage } from '@/pages/local-pages';
-import { BUSINESS_ADDRESS_FULL, BUSINESS_PHONE_DIGITS, GOOGLE_MAPS_URL } from '@/lib/business';
+import { BUSINESS_ADDRESS_FULL, BUSINESS_PHONE_DIGITS, GOOGLE_MAPS_URL, INSTAGRAM_URL } from '@/lib/business';
 import LandingPage from '@/pages/landing-page';
 import PrivacyPolicyPage from '@/pages/privacy-policy-page';
 import ThankYouPage from '@/pages/thank-you-page';
@@ -125,7 +125,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="footer-column">
           <p className="footer-label">Information</p>
-          <Link href="/contact">Contact & directions</Link><Link href="/privacy-policy">Privacy policy</Link>
+          <Link href="/contact">Contact & directions</Link><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" data-testid="link-footer-instagram">Instagram</a><Link href="/privacy-policy">Privacy policy</Link>
         </div>
       </div>
       <div className="site-container footer-bottom">

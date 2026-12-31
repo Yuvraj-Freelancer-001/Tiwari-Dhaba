@@ -4,7 +4,7 @@ import type { RoomType } from '../_vendor/api-client-react';
 // FAQ shown on the home page AND emitted as FAQPage structured data from the
 // same list, so the markup always mirrors what visitors can read.
 // Only facts the owner has confirmed are stated; anything unconfirmed
-// (parking capacity, facilities) is deliberately left out.
+// (other facilities) is deliberately left out.
 
 export type FaqItem = { q: string; a: string };
 
@@ -30,6 +30,10 @@ export function buildFaq(rooms: RoomType[] = []): FaqItem[] {
     {
       q: 'Where is Tiwari Dhaba located?',
       a: 'On NH 19 near Bhaunti, Panki, Kanpur, Uttar Pradesh 208020. Use the Get Directions button on this page to open the exact location in Google Maps.',
+    },
+    {
+      q: 'Is there parking at Tiwari Dhaba?',
+      a: 'Yes. Open parking for around 20–25 cars, with room for trucks and buses too.',
     },
     {
       q: 'Can I book a room?',
