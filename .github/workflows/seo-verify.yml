@@ -1,0 +1,120 @@
+name: SEO build verification
+
+# Builds the site exactly like Vercel does, checks the prerendered HTML, and
+# measures mobile Lighthouse for this build vs. the live production site on the
+# same runner (so before/after numbers are comparable). Never deploys anything.
+
+on:
+  push:
+    branches: [seo-fixes]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PORT: "3000"
+  BASE_PATH: /
+  SITE_URL: https://tiwari-dhaba-navy.vercel.app
+  VITE_API_URL: https://tiwari-dhaba.onrender.com
+  PRERENDER_STRICT: "1"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
+
+      - name: Typecheck (informational)
+        continue-on-error: true
+        run: pnpm run typecheck 2>&1 | tail -60
+
+      - name: Build (client + server bundle + prerender)
+        working-directory: artifacts/tiwari-dhaba
+        run: pnpm run build
+
+      - name: Verify prerendered output
+        working-directory: artifacts/tiwari-dhaba
+        run: node scripts/verify-build.mjs
+
+      - name: Show a prerendered page (head + first 1500 chars of body text)
+        working-directory: artifacts/tiwari-dhaba
+        run: |
+          ls -la dist/public | head -40
+          echo "----- index.html <head> -----"
+          sed -n '/<head>/,/<\/head>/p' dist/public/index.html | cut -c1-260 | head -60
+          echo "----- menu.html body text sample -----"
+          sed -e 's/<script[^>]*>.*<\/script>//g' -e 's/<[^>]*>/ /g' dist/public/menu.html | tr -s ' \n' ' ' | cut -c1-1500
+
+      - name: Serve build
+        working-directory: artifacts/tiwari-dhaba
+        run: |
+          npx --yes serve@14 -l 4173 dist/public > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          curl -s -o /dev/null -w "GET /menu -> %{http_code}\n" http://localhost:4173/menu
+          curl -s -o /dev/null -w "GET /does-not-exist -> %{http_code}\n" http://localhost:4173/does-not-exist
+
+      - name: Browser smoke test (no JS errors, content survives client mount)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y > /dev/null
+          npm i playwright-core@1.49 > /dev/null 2>&1
+          cat > smoke.mjs <<'JS'
+          import { chromium } from 'playwright-core';
+          const base = 'http://localhost:4173';
+          const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--no-sandbox'] });
+          let bad = 0;
+          for (const route of ['/', '/menu', '/rooms', '/gallery', '/reviews', '/event-lawn', '/contact', '/nope']) {
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+            const errors = [];
+            page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+            page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|onrender|net::ERR|CORS/.test(m.text())) errors.push('console: ' + m.text()); });
+            await page.goto(base + route, { waitUntil: 'load', timeout: 60000 }).catch(e => errors.push('goto: ' + e.message));
+            await page.waitForTimeout(4000);
+            const info = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, text: document.body.innerText.length, title: document.title }));
+            console.log(route.padEnd(10), JSON.stringify(info), errors.length ? errors.join(' | ') : 'no errors');
+            if (errors.length || info.text < 300) bad++;
+            await page.close();
+          }
+          await browser.close();
+          process.exit(bad ? 1 : 0);
+          JS
+          node smoke.mjs
+
+      - name: Lighthouse (mobile) — this build vs production
+        working-directory: artifacts/tiwari-dhaba
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          mkdir -p lh/new lh/prod
+          FLAGS='--chrome-flags=--headless=new --no-sandbox --disable-gpu'
+          for i in 1 2 3; do
+            npx --yes lighthouse@13 http://localhost:4173/ --quiet "$FLAGS" --output=json --output-path=lh/new/run$i.json --only-categories=performance,accessibility,best-practices,seo || true
+            npx --yes lighthouse@13 "$SITE_URL/" --quiet "$FLAGS" --output=json --output-path=lh/prod/run$i.json --only-categories=performance,accessibility,best-practices,seo || true
+          done
+          node scripts/lighthouse-summary.mjs "PRODUCTION (before) $SITE_URL/" lh/prod
+          node scripts/lighthouse-summary.mjs "THIS BRANCH (after) built from ${GITHUB_SHA::7}" lh/new
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-build-report
+          path: |
+            artifacts/tiwari-dhaba/lh
+            artifacts/tiwari-dhaba/dist/public/*.html
+            artifacts/tiwari-dhaba/dist/public/sitemap.xml
+            artifacts/tiwari-dhaba/dist/public/robots.txt
+          retention-days: 14

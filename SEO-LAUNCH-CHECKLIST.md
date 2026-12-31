@@ -19,3 +19,27 @@
 
 ## SEO and AI search visibility
 No code or schema guarantees a #1 Google ranking or an AI Overview citation. Improve eligibility with useful, original pages; accurate business facts; genuine photographs and descriptive alt text; crawlable page content; fast mobile performance; trustworthy reviews; and consistent business details. Add FAQ answers only when the business can answer them accurately. Structured data must match visible page content and should not include invented ratings, reviews, prices or amenities.
+
+## Custom domain (when it is bought)
+Every absolute URL (canonical, Open Graph, JSON-LD, sitemap, robots.txt, llms.txt) comes from `SITE_URL`.
+
+1. Vercel → project → Settings → Domains: add the domain and set its DNS records.
+2. Vercel → Environment Variables (Production): `SITE_URL=https://your-domain` (no trailing slash). Redeploy.
+3. Only after the new domain loads, add this to the `redirects` list in `artifacts/tiwari-dhaba/vercel.json`
+   (301 from the old address; the Google verification files stay reachable on the old one):
+
+   ```json
+   {
+     "source": "/((?!google[0-9a-f]+\\.html).*)",
+     "has": [{ "type": "host", "value": "tiwari-dhaba-navy.vercel.app" }],
+     "destination": "https://your-domain/$1",
+     "statusCode": 301
+   }
+   ```
+
+4. Search Console: add the new domain as a property, submit `https://your-domain/sitemap.xml`,
+   then use Change of address on the old property.
+5. Put the new address in the Google Business Profile website field and other listings.
+
+## Optional environment variables (frontend)
+- `GTM_ID` = `GTM-XXXXXXX` turns on Google Tag Manager. Configure GA4 inside GTM; do not add a second tag.

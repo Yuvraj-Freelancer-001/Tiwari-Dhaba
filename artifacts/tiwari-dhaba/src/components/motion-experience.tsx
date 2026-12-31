@@ -1,141 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
-import { Flame } from 'lucide-react';
 import { useLocation } from 'wouter';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type LenisClass from 'lenis';
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
+// gsap, ScrollTrigger and lenis are decorative. They are fetched after the page
+// has painted and become usable, so they never delay first content.
+type MotionLibs = {
+  gsap: typeof import('gsap').default;
+  ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger;
+  Lenis: typeof LenisClass | null;
+};
+
+async function loadMotionLibs(withSmoothScroll: boolean): Promise<MotionLibs> {
+  const [gsapModule, triggerModule, lenisModule] = await Promise.all([
+    import('gsap'),
+    import('gsap/ScrollTrigger'),
+    withSmoothScroll ? import('lenis') : Promise.resolve(null),
+  ]);
+  gsapModule.default.registerPlugin(triggerModule.ScrollTrigger);
+  return { gsap: gsapModule.default, ScrollTrigger: triggerModule.ScrollTrigger, Lenis: lenisModule?.default ?? null };
 }
 
-gsap.registerPlugin(ScrollTrigger);
-
-function GoogleAnalytics() {
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
-  const [path] = useLocation();
-
-  useEffect(() => {
-    if (!measurementId || !/^G-[A-Z0-9]+$/i.test(measurementId)) return;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = (...args: unknown[]) => window.dataLayer?.push(args);
-    window.gtag('js', new Date());
-    window.gtag('config', measurementId, { send_page_view: false });
-
-    if (!document.getElementById('tiwari-ga4-script')) {
-      const script = document.createElement('script');
-      script.id = 'tiwari-ga4-script';
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-      document.head.appendChild(script);
-    }
-  }, [measurementId]);
-
-  useEffect(() => {
-    if (measurementId) {
-      window.gtag?.('event', 'page_view', { page_path: path, page_title: document.title });
-    }
-  }, [measurementId, path]);
-
-  return null;
-}
-
-function Preloader() {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    let fallbackTimer = 0;
-    let exitTimer = 0;
-    let active = true;
-    let observer: MutationObserver | null = null;
-    const imagesReady = new Promise<void>(resolve => {
-      const waitForImages = () => {
-        const images = Array.from(document.querySelectorAll<HTMLImageElement>('[data-hero-asset]'));
-        void Promise.all(
-          images.map(image =>
-            image.complete
-              ? Promise.resolve()
-              : new Promise<void>(imageResolve => {
-                  image.addEventListener('load', () => imageResolve(), { once: true });
-                  image.addEventListener('error', () => imageResolve(), { once: true });
-                }),
-          ),
-        ).then(() => resolve());
-      };
-      const hero = document.querySelector<HTMLElement>('[data-hero-assets-loading]');
-      if (!hero || hero.dataset.heroAssetsLoading !== 'true') {
-        waitForImages();
-        return;
-      }
-      observer = new MutationObserver(() => {
-        const currentHero = document.querySelector<HTMLElement>('[data-hero-assets-loading]');
-        if (!currentHero || currentHero.dataset.heroAssetsLoading !== 'true') {
-          observer?.disconnect();
-          waitForImages();
-        }
-      });
-      observer.observe(document.body, {
-        attributes: true,
-        attributeFilter: ['data-hero-assets-loading'],
-        childList: true,
-        subtree: true,
-      });
-    });
-    const finish = () => {
-      if (!active) return;
-      active = false;
-      observer?.disconnect();
-      setVisible(false);
-    };
-
-    fallbackTimer = window.setTimeout(finish, 1200);
-    void imagesReady.then(() => {
-      window.clearTimeout(fallbackTimer);
-      exitTimer = window.setTimeout(finish, 80);
-    });
-
-    return () => {
-      active = false;
-      observer?.disconnect();
-      window.clearTimeout(fallbackTimer);
-      window.clearTimeout(exitTimer);
-    };
-  }, []);
-
-  return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          className="site-preloader"
-          initial={{ y: 0 }}
-          exit={{ y: '-100%' }}
-          transition={{ duration: 0.28, ease: [0.76, 0, 0.24, 1] }}
-          role="status"
-          aria-label="Loading Tiwari Dhaba"
-          data-testid="site-preloader"
-        >
-          <span className="preloader-mark"><Flame size={25} strokeWidth={1.6} /></span>
-          <span className="preloader-name">Tiwari Dhaba</span>
-          <span className="preloader-track"><span /></span>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-function MagneticCursor() {
+function MagneticCursor({ gsap }: { gsap: MotionLibs['gsap'] }) {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [active, setActive] = useState(false);
   const magneticTarget = useRef<HTMLElement | null>(null);
-  const x = useMotionValue(-30);
-  const y = useMotionValue(-30);
-  const springX = useSpring(x, { stiffness: 520, damping: 38, mass: 0.45 });
-  const springY = useSpring(y, { stiffness: 520, damping: 38, mass: 0.45 });
+  const dot = useRef<HTMLDivElement>(null);
+  const follow = useRef<{ x: (value: number) => void; y: (value: number) => void } | null>(null);
 
   useEffect(() => {
     const finePointer = window.matchMedia('(pointer: fine)').matches;
@@ -143,6 +34,18 @@ function MagneticCursor() {
     if (!finePointer || reducedMotion) return;
     setEnabled(true);
     document.documentElement.classList.add('has-custom-cursor');
+
+    const moveDot = (nextX: number, nextY: number) => {
+      if (!follow.current && dot.current) {
+        gsap.set(dot.current, { x: nextX, y: nextY });
+        follow.current = {
+          x: gsap.quickTo(dot.current, 'x', { duration: 0.18, ease: 'power3.out' }),
+          y: gsap.quickTo(dot.current, 'y', { duration: 0.18, ease: 'power3.out' }),
+        };
+      }
+      follow.current?.x(nextX);
+      follow.current?.y(nextY);
+    };
 
     const onMove = (event: PointerEvent) => {
       const target = event.target instanceof Element
@@ -154,8 +57,10 @@ function MagneticCursor() {
       }
       if (target && !target.hasAttribute('disabled')) {
         const bounds = target.getBoundingClientRect();
-        x.set(event.clientX + (bounds.left + bounds.width / 2 - event.clientX) * 0.18);
-        y.set(event.clientY + (bounds.top + bounds.height / 2 - event.clientY) * 0.18);
+        moveDot(
+          event.clientX + (bounds.left + bounds.width / 2 - event.clientX) * 0.18,
+          event.clientY + (bounds.top + bounds.height / 2 - event.clientY) * 0.18,
+        );
         setActive(true);
         if (target.hasAttribute('data-magnetic')) {
           gsap.to(target, {
@@ -170,8 +75,7 @@ function MagneticCursor() {
           magneticTarget.current = null;
         }
       } else {
-        x.set(event.clientX);
-        y.set(event.clientY);
+        moveDot(event.clientX, event.clientY);
         setActive(false);
         magneticTarget.current = null;
       }
@@ -189,15 +93,13 @@ function MagneticCursor() {
       if (magneticTarget.current) gsap.to(magneticTarget.current, { x: 0, y: 0, duration: 0.24, overwrite: 'auto' });
       document.documentElement.classList.remove('has-custom-cursor');
     };
-  }, [x, y]);
+  }, [gsap]);
 
   if (!enabled) return null;
   return (
-    <motion.div
-      className={`magnetic-cursor ${active ? 'is-active' : ''}`}
-      style={{ x: springX, y: springY }}
-      animate={{ opacity: visible ? 1 : 0, scale: active ? 1.75 : 1 }}
-      transition={{ opacity: { duration: 0.18 }, scale: { duration: 0.22 } }}
+    <div
+      ref={dot}
+      className={`magnetic-cursor ${visible ? 'is-visible' : ''} ${active ? 'is-active' : ''}`}
       aria-hidden="true"
     />
   );
@@ -205,12 +107,44 @@ function MagneticCursor() {
 
 export function MotionExperience({ children }: { children: React.ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const lenisRef = useRef<Lenis | null>(null);
+  const lenisRef = useRef<InstanceType<typeof LenisClass> | null>(null);
+  const [libs, setLibs] = useState<MotionLibs | null>(null);
+  const [finePointer, setFinePointer] = useState(false);
   const [path] = useLocation();
+  const previousPath = useRef(path);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true, wheelMultiplier: 0.9 });
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    setFinePointer(fine);
+    let active = true;
+    let idleHandle = 0;
+    const start = () => {
+      void loadMotionLibs(fine)
+        .then(loaded => { if (active) setLibs(loaded); })
+        .catch(() => { /* animations are optional */ });
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleHandle = window.requestIdleCallback(start, { timeout: 3000 });
+      } else {
+        idleHandle = window.setTimeout(start, 1500);
+      }
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+    return () => {
+      active = false;
+      window.removeEventListener('load', schedule);
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle);
+      window.clearTimeout(idleHandle);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!libs?.Lenis) return;
+    const { gsap, ScrollTrigger } = libs;
+    const lenis = new libs.Lenis({ duration: 1.05, smoothWheel: true, wheelMultiplier: 0.9 });
     const tick = (time: number) => lenis.raf(time * 1000);
     lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
@@ -222,31 +156,22 @@ export function MotionExperience({ children }: { children: React.ReactNode }) {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [libs]);
+
+  // New page → start at the top (not on the first load).
+  useEffect(() => {
+    if (previousPath.current === path) return;
+    previousPath.current = path;
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+    else window.scrollTo(0, 0);
+  }, [path]);
 
   useEffect(() => {
     const scope = rootRef.current;
-    if (!scope) return;
-    lenisRef.current?.scrollTo(0, { immediate: true });
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!scope || !libs) return;
+    const { gsap, ScrollTrigger } = libs;
 
     const context = gsap.context(() => {
-      if (path === '/') {
-        const heroCopy = gsap.utils.toArray<HTMLElement>('[data-hero-reveal]');
-        if (heroCopy.length) {
-          gsap.fromTo(
-            heroCopy,
-            { y: 34, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.78, stagger: 0.12, ease: 'power3.out', delay: 0.08 },
-          );
-        }
-        gsap.fromTo(
-          '[data-hero-art]',
-          { scale: 1.1, opacity: 0.75 },
-          { scale: 1, opacity: 1, duration: 1.35, ease: 'power2.out', delay: 0.12 },
-        );
-      }
-
       gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach(element => {
         const distance = Number(element.dataset.depth || 20);
         gsap.to(element, {
@@ -262,6 +187,8 @@ export function MotionExperience({ children }: { children: React.ReactNode }) {
       });
 
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach(element => {
+        // Anything already on screen stays put; only content further down animates in.
+        if (element.getBoundingClientRect().top < window.innerHeight) return;
         gsap.fromTo(
           element,
           { y: 24, opacity: 0 },
@@ -279,13 +206,11 @@ export function MotionExperience({ children }: { children: React.ReactNode }) {
     }, scope);
 
     return () => context.revert();
-  }, [path]);
+  }, [path, libs]);
 
   return (
     <div ref={rootRef} className="motion-experience">
-      <Preloader />
-      <MagneticCursor />
-      <GoogleAnalytics />
+      {libs && finePointer && <MagneticCursor gsap={libs.gsap} />}
       {children}
     </div>
   );

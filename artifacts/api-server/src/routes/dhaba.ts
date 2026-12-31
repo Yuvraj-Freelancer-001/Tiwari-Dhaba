@@ -482,7 +482,7 @@ router.get("/business", (_req, res) => {
       // address/phone number. Update this pair if the owner reports a
       // change — do not recompute or guess it.
       rating: 3.8,
-      reviewCount: "507 Google reviews",
+      reviewCount: "529 Google reviews",
       categories,
       hours: "Open 24 hours, every day",
       whatsappNumber: process.env.OWNER_WHATSAPP_NUMBER ?? null,

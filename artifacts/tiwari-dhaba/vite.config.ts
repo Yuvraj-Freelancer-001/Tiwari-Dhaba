@@ -27,8 +27,18 @@ if (!basePath) {
   );
 }
 
-export default defineConfig({
+// Canonical origin used in canonical links, sitemap, structured data and
+// social tags. Set SITE_URL in the deployment environment (e.g. when a custom
+// domain goes live); it falls back to the current Vercel address.
+const siteUrl = (process.env.SITE_URL || 'https://tiwari-dhaba-navy.vercel.app')
+  .trim()
+  .replace(/\/+$/, '');
+
+export default defineConfig(async ({ isSsrBuild }) => ({
   base: basePath,
+  define: {
+    __SITE_URL__: JSON.stringify(siteUrl),
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -48,21 +58,39 @@ export default defineConfig({
       : []),
   ],
   resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, 'src'),
-      '@assets': path.resolve(
-        import.meta.dirname,
-        '..',
-        '..',
-        'attached_assets',
-      ),
-    },
+    alias: [
+      // Build-time server render only: swap the browser-effects wrapper
+      // (gsap, lenis, window) for a plain wrapper. Must come before '@'.
+      ...(isSsrBuild
+        ? [
+            {
+              find: /^@\/components\/motion-experience$/,
+              replacement: path.resolve(
+                import.meta.dirname,
+                'src/components/motion-experience.server.tsx',
+              ),
+            },
+          ]
+        : []),
+      { find: '@', replacement: path.resolve(import.meta.dirname, 'src') },
+      {
+        find: '@assets',
+        replacement: path.resolve(
+          import.meta.dirname,
+          '..',
+          '..',
+          'attached_assets',
+        ),
+      },
+    ],
     dedupe: ['react', 'react-dom'],
   },
   root: path.resolve(import.meta.dirname),
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
+    // The server bundle is a build tool, not something to publish.
+    copyPublicDir: !isSsrBuild,
   },
   server: {
     port,
@@ -78,4 +106,4 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: true,
   },
-});
+}));

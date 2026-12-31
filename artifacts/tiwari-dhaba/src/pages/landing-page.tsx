@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BedDouble, Clock3, Images, Leaf, MapPin,
-  Star, Waves,
+  Star,
 } from 'lucide-react';
 import { Link } from 'wouter';
-import { useGetBusiness, useListGallery, useListMenu } from '../_vendor/api-client-react';
+import { useGetBusiness, useListGallery, useListMenu, useListRooms } from '../_vendor/api-client-react';
 import type { GalleryImage, MenuItem } from '../_vendor/api-client-react';
-import { BUSINESS_ADDRESS_FULL, GOOGLE_MAPS_URL } from '../lib/business';
+import { BUSINESS_ADDRESS_FULL, BUSINESS_PHONE_DIGITS, GOOGLE_MAPS_URL } from '../lib/business';
+import { buildFaq } from '../lib/faq';
+import { HERO_HEIGHT, HERO_SIZES, HERO_WIDTH, heroSrcSet, isDefaultHero, pickHeroImage } from '../lib/hero';
 
 const proofSlides = [
   { label: 'Google rating', value: 'rating' },
@@ -28,7 +29,7 @@ function OwnerPhotoPlaceholder({ title, className = '' }: { title: string; class
 function MenuSpotlightCard({ item }: { item: MenuItem }) {
   const [objectPosition, setObjectPosition] = useState('50% 50%');
   return (
-    <Link href="/menu" onClick={() => { try { sessionStorage.setItem('td-focus-item', String(item.id)); } catch { /* ignore */ } window.scrollTo({ top: 0 }); }} className="spotlight-link-wrap tap-scale" aria-label={`View ${item.name} on the full menu`}>
+    <Link href="/menu" onClick={() => { try { sessionStorage.setItem('td-focus-item', String(item.id)); } catch { /* ignore */ } window.scrollTo({ top: 0 }); }} className="spotlight-link-wrap tap-scale">
       <article className="menu-spotlight-card" data-testid={`spotlight-menu-${item.id}`}>
       <span className="menu-spotlight-image group">
         {item.imagePath ? (
@@ -90,16 +91,16 @@ export default function LandingPage() {
   const business = useGetBusiness();
   const menuQuery = useListMenu();
   const galleryQuery = useListGallery();
+  const roomsQuery = useListRooms();
   const [category, setCategory] = useState('All');
   const [proofIndex, setProofIndex] = useState(0);
   const [proofPaused, setProofPaused] = useState(false);
   const menuItems = menuQuery.data || [];
-  const galleryItems = galleryQuery.data || [];
+  const galleryItems = (galleryQuery.data || []).filter(item => item.imagePath && !item.isPlaceholder);
   const rating = business.data?.rating ?? 0;
   const reviewCount = business.data?.reviewCount ?? 'Google listing not connected';
-  const heroImage = menuItems.find(item => item.available && item.imagePath)?.imagePath
-    || galleryItems.find(item => item.imagePath)?.imagePath
-    || '/tiwari-dhaba-feast.webp';
+  const heroImage = pickHeroImage(menuItems, galleryItems);
+  const faqItems = buildFaq(roomsQuery.data || []);
   // Build the tab list from whatever categories the owner's actual menu
   // items use, instead of a fixed guess — a fixed list silently shows
   // nothing when it doesn't match the real category names in the data.
@@ -109,6 +110,12 @@ export default function LandingPage() {
   const spotlightItems = menuItems
     .filter(item => item.available && (category === 'All' || item.category === category))
     .slice(0, 3);
+  const prices = menuItems
+    .filter(item => item.available && !item.priceIsPlaceholder && item.price > 0)
+    .map(item => item.price);
+  const priceText = prices.length
+    ? `₹${Math.min(...prices)}–₹${Math.max(...prices)} per menu item`
+    : 'Prices on the menu page';
   const eventPhotos = galleryItems.filter(item => item.section === 'Lawn/Events').slice(0, 2);
   const ambiencePhotos = galleryItems.filter(item => item.section !== 'Lawn/Events').slice(0, 4);
 
@@ -121,37 +128,9 @@ export default function LandingPage() {
     return () => window.clearInterval(interval);
   }, [proofPaused]);
 
-  // FAQPage structured data for the FAQ section below — kept in sync with the
-  // visible <details> text so it matches Google's requirement that schema
-  // mirror on-page content. Scoped to the homepage only (not injected
-  // globally in index.html) since this is where the FAQ content actually
-  // lives, and useful for both classic rich-result eligibility and
-  // AI/voice answer extraction (GEO).
-  useEffect(() => {
-    const faqs: Array<[string, string]> = [
-      ['Is Tiwari Dhaba fully vegetarian?', 'Yes. Tiwari Dhaba is a pure vegetarian dhaba in Kanpur, serving only vegetarian North Indian food.'],
-      ['When is the dhaba open?', 'Tiwari Dhaba is open 24 hours, every day of the week, on NH 19 near Bhaunti, Kanpur.'],
-      ['Is there parking at Tiwari Dhaba?', 'Yes. Tiwari Dhaba has on-site parking space for customers, right on the highway.'],
-      ['Can I book a room?', 'Yes. Premium AC rooms are ₹1,500 per night and Non-AC rooms are ₹1,000 per night. Submit a request online and the booking is confirmed by the owner.'],
-      ['What payment methods does Tiwari Dhaba accept?', 'Tiwari Dhaba currently accepts cash payments at the counter.'],
-      ['Can I reserve a table in advance?', 'Tiwari Dhaba is a walk-in dhaba; advance table reservations are not available online. Please check the Google listing for any updates before travelling.'],
-      ['Can the team accommodate dietary requests or large groups?', 'The dhaba is pure vegetarian and has an event lawn for functions. Specific dietary accommodations and event arrangements should be confirmed with the owner.'],
-    ];
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = 'faq-jsonld';
-    script.text = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqs.map(([question, answer]) => ({
-        '@type': 'Question',
-        name: question,
-        acceptedAnswer: { '@type': 'Answer', text: answer },
-      })),
-    });
-    document.head.appendChild(script);
-    return () => { document.getElementById('faq-jsonld')?.remove(); };
-  }, []);
+  // FAQPage structured data is emitted into the prerendered <head> from the same
+  // list (src/lib/faq.ts + src/lib/structured-data.ts), so it is visible to
+  // crawlers without running JavaScript.
 
   const proofValue = proofSlides[proofIndex].value === 'rating'
     ? (rating > 0 ? `${rating} / 5` : 'View Google listing')
@@ -178,7 +157,7 @@ export default function LandingPage() {
                 Explore the menu <ArrowRight size={17} />
               </Link>
               <Link href="/rooms" className="button button-outline magnetic" data-testid="cta-rooms" data-magnetic>
-                Rooms & pool <Waves size={16} />
+                Rooms & stay <BedDouble size={16} />
               </Link>
             </div>
             <div className="hero-facts" data-hero-reveal>
@@ -187,22 +166,39 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div
-            className="hero-art-wrap"
-            data-hero-art
-            data-hero-assets-loading={business.isLoading || menuQuery.isLoading || galleryQuery.isLoading ? 'true' : 'false'}
-          >
+          <div className="hero-art-wrap" data-hero-art>
             {heroImage ? (
-              <img
-                src={heroImage}
-                alt="Illustrative Indian vegetarian feast with paneer curry, dal, rice, naan and lassi for Tiwari Dhaba’s menu"
-                width={920}
-                height={1120}
-                loading="eager"
-                fetchPriority="high"
-                data-hero-asset
-                className="hero-owner-image"
-              />
+              isDefaultHero(heroImage) ? (
+                <picture>
+                  <source type="image/avif" srcSet={heroSrcSet('avif')} sizes={HERO_SIZES} />
+                  <source type="image/webp" srcSet={heroSrcSet('webp')} sizes={HERO_SIZES} />
+                  <img
+                    src="/tiwari-dhaba-feast-540.webp"
+                    srcSet={heroSrcSet('webp')}
+                    sizes={HERO_SIZES}
+                    alt="Illustrative Indian vegetarian feast with paneer curry, dal, rice, naan and lassi for Tiwari Dhaba’s menu"
+                    width={HERO_WIDTH}
+                    height={HERO_HEIGHT}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    data-hero-asset
+                    className="hero-owner-image"
+                  />
+                </picture>
+              ) : (
+                <img
+                  src={heroImage}
+                  alt="Photo of Tiwari Dhaba, Kanpur"
+                  width={HERO_WIDTH}
+                  height={HERO_HEIGHT}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  data-hero-asset
+                  className="hero-owner-image"
+                />
+              )
             ) : (
               <div className="hero-art" aria-label="Abstract decorative artwork; not a photograph of the dhaba">
                 <div className="hero-art-orbit orbit-one" />
@@ -212,20 +208,21 @@ export default function LandingPage() {
                 <span className="hero-art-caption">An owner-supplied photo or video can be added here</span>
               </div>
             )}
-            <a className="hero-rating-card" data-testid="text-google-rating" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" aria-label={rating > 0 ? `${rating} out of 5 on Google; open Google listing` : 'Open Tiwari Dhaba Google listing to view current rating and reviews'}>
-              {rating > 0 ? <><div className="rating-stars"><Star size={14} fill="currentColor" /><span>{rating} / 5</span></div><span>{reviewCount} Google reviews</span></> : <><div className="rating-stars"><MapPin size={14}/><span>Find us on Google</span></div><span>View current rating & reviews ↗</span></>}
+            <a className="hero-rating-card" data-testid="text-google-rating" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">
+              <span className="sr-only">Open Google listing: </span>
+              {rating > 0 ? <><div className="rating-stars"><Star size={14} fill="currentColor" /><span>{rating} / 5</span></div><span>{/review/i.test(reviewCount) ? reviewCount : `${reviewCount} Google reviews`}</span></> : <><div className="rating-stars"><MapPin size={14}/><span>Find us on Google</span></div><span>View current rating & reviews ↗</span></>}
             </a>
             <span className="hero-side-note">KANPUR · OPEN 24 / 7</span>
           </div>
-          <a href="#story" className="hero-scroll-hint" aria-label="Scroll to the Tiwari Dhaba story">
+          <a href="#story" className="hero-scroll-hint">
             Scroll to discover <ArrowDown size={15} />
           </a>
         </div>
         <div className="hero-bottom-rule" aria-hidden="true" />
       </section>
 
-      <div className="marquee-strip" aria-label="Pure vegetarian food in Kanpur, open 24 hours">
-        <div className="marquee-track" aria-hidden="true">
+      <div className="marquee-strip" aria-hidden="true">
+        <div className="marquee-track">
           {Array.from({ length: 4 }, (_, index) => (
             <span key={index}>PURE VEGETARIAN <i>✳</i> KANPUR <i>✳</i> OPEN 24 HOURS <i>✳</i> A GOOD MEAL, ANY HOUR <i>✳</i></span>
           ))}
@@ -288,22 +285,13 @@ export default function LandingPage() {
               <button onClick={() => void menuQuery.refetch()} className="text-link">Try again <ArrowRight size={15} /></button>
             </div>
           ) : spotlightItems.length ? (
-            <motion.div layout className="menu-card-grid">
-              <AnimatePresence mode="popLayout">
-                {spotlightItems.map(item => (
-                  <motion.div
-                    key={item.id}
-                    layout
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 12 }}
-                    transition={{ duration: 0.32, ease: 'easeOut' }}
-                  >
-                    <MenuSpotlightCard item={item} />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
+            <div className="menu-card-grid">
+              {spotlightItems.map(item => (
+                <div key={item.id} className="anim-rise">
+                  <MenuSpotlightCard item={item} />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="menu-inline-state">
               <p>Menu items will appear here when the owner publishes the current menu.</p>
@@ -336,17 +324,14 @@ export default function LandingPage() {
             <span className="event-number">02</span>
             <p className="serif">A lawn for<br /><em>the moments that matter.</em></p>
             <Link href="/gallery" className="text-link" data-testid="link-event-gallery">Explore the spaces <ArrowRight size={15} /></Link>
-            {business.data?.whatsappNumber ? (
-              <a
-                href={`https://wa.me/${business.data.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Tiwari Dhaba, I would like to ask about event lawn availability and arrangements.')}`}
-                className="text-link mt-3"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="link-event-enquiry"
-              >Ask about event availability <ArrowUpRight size={15} /></a>
-            ) : (
-              <p className="event-owner-note">Event enquiries will be enabled once the owner’s WhatsApp number is added.</p>
-            )}
+            <a
+              href={`https://wa.me/${(business.data?.whatsappNumber || BUSINESS_PHONE_DIGITS).replace(/\D/g, '')}?text=${encodeURIComponent('Hello Tiwari Dhaba, I would like to ask about event lawn availability and arrangements.')}`}
+              className="text-link mt-3"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-event-enquiry"
+            >Ask about event availability <ArrowUpRight size={15} /></a>
+            <Link href="/event-lawn" className="text-link mt-3" data-testid="link-event-page">Event lawn details <ArrowRight size={15} /></Link>
           </div>
         </div>
         <p className="fine-print event-disclaimer">Event photos and response-time information have not been supplied yet. No response-time promise is made here.</p>
@@ -385,21 +370,10 @@ export default function LandingPage() {
           onBlurCapture={() => setProofPaused(false)}
         >
           <div className="proof-card-label"><span className="proof-dot" /> GOOGLE LISTING</div>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={proofIndex}
-              className="proof-card-content"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.34 }}
-              aria-live="polite"
-              data-testid="text-proof-stat"
-            >
-              <span className="proof-card-overline">{proofSlides[proofIndex].label}</span>
-              <strong className="serif">{proofValue}</strong>
-            </motion.div>
-          </AnimatePresence>
+          <div key={proofIndex} className="proof-card-content anim-rise" aria-live="polite" data-testid="text-proof-stat">
+            <span className="proof-card-overline">{proofSlides[proofIndex].label}</span>
+            <strong className="serif">{proofValue}</strong>
+          </div>
           <div className="proof-controls" aria-label="Google listing facts">
             {proofSlides.map((slide, index) => (
               <button
@@ -446,10 +420,11 @@ export default function LandingPage() {
           <p className="body-copy">{BUSINESS_ADDRESS_FULL}. Directly on the highway near Bhaunti — use Google Maps for live directions.</p>
           <div className="visit-details">
             <div><Clock3 size={17} /><span><strong>Open 24 hours</strong><small>Every day</small></span></div>
-            <div><Leaf size={17} /><span><strong>Pure vegetarian</strong><small>₹1–200 per menu item</small></span></div>
+            <div><Leaf size={17} /><span><strong>Pure vegetarian</strong><small>{priceText}</small></span></div>
           </div>
-          <p className="fine-print">Parking details have not been confirmed.</p>
+          <p className="fine-print">Open parking for around 20–25 cars, with room for trucks and buses too.</p>
           <MapsSearchLink />
+          <Link href="/contact" className="text-link" data-testid="link-visit-contact">Contact page and map <ArrowRight size={15} /></Link>
         </div>
       </section>
 
@@ -459,34 +434,12 @@ export default function LandingPage() {
           <h2 id="faq-title" className="section-title serif">A few useful <em>answers.</em></h2>
         </div>
         <div className="faq-list" data-reveal>
-          <details className="faq-item">
-            <summary>Is Tiwari Dhaba fully vegetarian?<span>+</span></summary>
-            <p>Yes. Tiwari Dhaba is a pure vegetarian dhaba in Kanpur, serving only vegetarian North Indian food.</p>
-          </details>
-          <details className="faq-item">
-            <summary>When is the dhaba open?<span>+</span></summary>
-            <p>Tiwari Dhaba is open 24 hours, every day of the week, on NH 19 near Bhaunti, Kanpur.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Is there parking at Tiwari Dhaba?<span>+</span></summary>
-            <p>Yes. Tiwari Dhaba has on-site parking space for customers, right on the highway.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Can I book a room?<span>+</span></summary>
-            <p>Yes. Premium AC rooms are ₹1,500 per night and Non-AC rooms are ₹1,000 per night. Submit a request online and the booking is confirmed by the owner.</p>
-          </details>
-          <details className="faq-item">
-            <summary>What payment methods does Tiwari Dhaba accept?<span>+</span></summary>
-            <p>Tiwari Dhaba currently accepts cash payments at the counter.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Can I reserve a table in advance?<span>+</span></summary>
-            <p>Tiwari Dhaba is a walk-in dhaba; advance table reservations are not available online. Please check the Google listing for any updates before travelling.</p>
-          </details>
-          <details className="faq-item">
-            <summary>Can the team accommodate dietary requests or large groups?<span>+</span></summary>
-            <p>The dhaba is pure vegetarian and has an event lawn for functions. Specific dietary accommodations and event arrangements should be confirmed with the owner.</p>
-          </details>
+          {faqItems.map(item => (
+            <details className="faq-item" key={item.q}>
+              <summary>{item.q}<span aria-hidden="true">+</span></summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
@@ -518,7 +471,7 @@ function EventPhoto({ photo, index }: { photo: GalleryImage; index: number }) {
 }
 
 function AmbienceTile({ photo, index }: { photo: GalleryImage | null; index: number }) {
-  const title = photo?.caption || photo?.section || ['Dining space', 'Rooms', 'Swimming pool', 'Lawn events'][index] || 'Dhaba space';
+  const title = photo?.caption || photo?.section || ['Dining space', 'Rooms', 'Sitting area', 'Lawn events'][index] || 'Dhaba space';
   return (
     <Link href="/gallery" className={`ambience-tile ambience-tile-${index + 1}`} data-testid={`tile-gallery-${index + 1}`}>
       {photo?.imagePath ? (

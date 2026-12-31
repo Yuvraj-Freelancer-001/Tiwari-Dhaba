@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
         </section>
         <section>
           <h2>Analytics</h2>
-          <p>When the owner configures a Google Analytics 4 measurement ID, the site records page views and events such as order submissions and room requests. Analytics is not loaded while that ID is unset. Event parameters do not include customer names, mobile numbers, or order contents.</p>
+          <p>When the owner sets up Google Tag Manager, the site can record page views and events such as order submissions and room requests using Google tools. No tracking tags are loaded until that is set up. Event details sent by this site do not include customer names, mobile numbers, or order contents.</p>
         </section>
         <section>
           <h2>External services</h2>

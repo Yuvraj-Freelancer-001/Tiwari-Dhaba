@@ -86,7 +86,7 @@ export default function RatePage() {
   const [submitting, setSubmitting] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [customReview, setCustomReview] = useState('');
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const generatedReview = useMemo(() => buildReview([...selected]), [selected]);
   const review = generatedReview;
@@ -160,7 +160,7 @@ export default function RatePage() {
                       type="button"
                       onClick={() => toggle(tag)}
                       aria-pressed={active}
-                      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 py-2 text-left text-xs font-medium transition ${
+                      className={`inline-flex min-h-12 items-center gap-2 rounded-full border px-3.5 py-2 text-left text-xs font-medium transition ${
                         active
                           ? 'border-[var(--rust)] bg-[var(--rust)]/12 text-[var(--rust)] shadow-[0_0_0_1px_rgba(158,70,40,.12)_inset]'
                           : 'border-[#e0d7c6] bg-[#faf4e7] text-[var(--ink)] hover:border-[var(--rust)]/40'
@@ -265,7 +265,7 @@ export default function RatePage() {
             <button
               type="button"
               onClick={() => setShowWarning(false)}
-              className="mt-5 flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[var(--rust)] px-4 py-3 text-sm font-bold text-[var(--paper)]"
+              className="mt-5 flex min-h-12 w-full items-center justify-center gap-1 rounded-xl bg-[var(--rust)] px-4 py-3 text-sm font-bold text-[var(--paper)]"
             >
               <X size={14} /> Got it
             </button>

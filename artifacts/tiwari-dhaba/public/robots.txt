@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /order-confirmation
-Disallow: /booking-confirmation
-
-Sitemap: https://tiwari-dhaba-navy.vercel.app/sitemap.xml
